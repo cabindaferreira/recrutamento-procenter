@@ -1,3 +1,4 @@
+import { testBookingService, TestSlotUnavailableError } from "../test-booking/test-booking.service";
 import { Request, Response } from "express";
 import { z } from "zod";
 import {
@@ -8,12 +9,15 @@ import {
   InvalidResumeUploadError,
   CANDIDATE_FLAG_FILTERS,
   type CandidateFlagFilter,
+  CANDIDATE_MARK_FILTERS,
+  type CandidateMarkFilter,
 } from "./candidate.service";
 import { jobService } from "../job/job.service";
 import { r2Service } from "../../shared/services/r2.service";
 import { resumeContentDisposition } from "./resume-filename";
 import { socketService } from "../../shared/services/socket.service";
-import { parseMinScore, parseMinYears } from "./candidate-query";
+import { parseDay, parseMinScore, parseMinYears } from "./candidate-query";
+import { locationOptions, parseLocationFilters } from "./candidate-location";
 import { aiSettingsService } from "../settings/ai-settings.service";
 import { scoringService } from "../scoring/scoring.service";
 import { withholdInterviewScores } from "../scoring/scoring";
@@ -39,8 +43,11 @@ const candidateApplySchema = z.object({
   email: z.string().email("Invalid email address").max(255),
   phone: z.string().max(50).optional().nullable(),
   // The id POST /public/upload/resume gave back for the uploaded file. Never a URL or a key.
-  resumeUploadId: z.string().uuid("Upload the CV again").optional().nullable(),
+  // Procenter: a CV is required on every application
+  resumeUploadId: z.string({ error: "O CV em PDF é obrigatório" }).uuid("Carregue o CV novamente"),
   customAnswers: z.array(customAnswerSchema).optional(),
+  // Procenter: the in-person test hour chosen at the end of the form (an ISO instant from /public/test-slots)
+  testSlot: z.string().datetime({ offset: true }).optional(),
 });
 
 const moveStageSchema = z.object({
@@ -172,6 +179,10 @@ export const applyForJob = async (req: Request, res: Response) => {
       res.status(400).json({ error: error.message });
       return;
     }
+    if (error instanceof TestSlotUnavailableError) {
+      res.status(409).json({ error: error.message, code: "TEST_SLOT_UNAVAILABLE" });
+      return;
+    }
     if (error instanceof InvalidResumeUploadError) {
       res.status(400).json({ error: error.message, code: "RESUME_UPLOAD_INVALID" });
       return;
@@ -209,18 +220,11 @@ export const getPipelineBoard = async (req: Request, res: Response) => {
   }
 };
 
-export const getCandidates = async (req: Request, res: Response) => {
-  try {
-    const jobIdParam = req.params.jobId;
-    const jobId = jobIdParam ? parseInt(String(jobIdParam)) : undefined;
-
-    if (jobIdParam && isNaN(jobId!)) {
-      res.status(400).json({ error: "Invalid job ID" });
-      return;
-    }
-
+/** The candidate list's filters from the query string; null when the status is not one we know. */
+function parseListFilters(req: Request) {
     const statusParam = req.query.status?.toString();
     const allowedStatuses = new Set([
+      "not_rejected",
       "active",
       "rejected",
       "offered",
@@ -228,10 +232,7 @@ export const getCandidates = async (req: Request, res: Response) => {
       "withdrawn",
     ]);
 
-    if (statusParam && !allowedStatuses.has(statusParam)) {
-      res.status(400).json({ error: "Invalid candidate status" });
-      return;
-    }
+    if (statusParam && !allowedStatuses.has(statusParam)) return null;
 
     const page = req.query.page
       ? Math.max(1, parseInt(req.query.page.toString()) || 1)
@@ -244,19 +245,27 @@ export const getCandidates = async (req: Request, res: Response) => {
     // parts scored" could work out scores they are not meant to see yet. They get the flag filter only.
     const scoreFiltersAllowed = req.user.role !== "interviewer";
     const flagParam = req.query.flag?.toString();
+    const markParam = req.query.mark?.toString();
 
-    const filters = {
+    return {
       minScore: scoreFiltersAllowed ? parseMinScore(req.query.minScore) : undefined,
       flag: (CANDIDATE_FLAG_FILTERS as readonly string[]).includes(flagParam ?? "")
         ? (flagParam as CandidateFlagFilter)
         : undefined,
       fullyScored: scoreFiltersAllowed && req.query.fullyScored === "true" ? true : undefined,
       minExperienceYears: parseMinYears(req.query.minExperience),
+      dateFrom: parseDay(req.query.dateFrom),
+      dateTo: parseDay(req.query.dateTo),
+      ...parseLocationFilters(req.query as Record<string, unknown>),
       stageId: req.query.stageId
         ? parseInt(req.query.stageId.toString())
         : undefined,
       search: req.query.search?.toString(),
+      mark: (CANDIDATE_MARK_FILTERS as readonly string[]).includes(markParam ?? "")
+        ? (markParam as CandidateMarkFilter)
+        : undefined,
       status: statusParam as
+        | "not_rejected"
         | "active"
         | "rejected"
         | "offered"
@@ -272,6 +281,23 @@ export const getCandidates = async (req: Request, res: Response) => {
       limit,
       teamUserId: teamScope(req.user),
     };
+}
+
+export const getCandidates = async (req: Request, res: Response) => {
+  try {
+    const jobIdParam = req.params.jobId;
+    const jobId = jobIdParam ? parseInt(String(jobIdParam)) : undefined;
+
+    if (jobIdParam && isNaN(jobId!)) {
+      res.status(400).json({ error: "Invalid job ID" });
+      return;
+    }
+
+    const filters = parseListFilters(req);
+    if (!filters) {
+      res.status(400).json({ error: "Invalid candidate status" });
+      return;
+    }
 
     const result = await candidateService.getAll(jobId, filters);
     res.status(200).json({
@@ -696,5 +722,76 @@ export const updateCandidateBasicDetails = async (
     res
       .status(500)
       .json({ error: safeErrorMessage(error, "Failed to update candidate details") });
+  }
+};
+
+// ── Procenter: seen / pinned / favourite marks ─────────────────────────────
+
+/** POST /candidates/:id/viewed — the page calls it once the application is on screen. */
+export const markCandidateViewed = async (req: Request, res: Response) => {
+  const id = parseInt((req.params.id ?? "").toString());
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid candidate ID" });
+    return;
+  }
+  try {
+    await candidateService.markViewed(id, req.user.id);
+    res.status(200).json({ data: { id } });
+  } catch (error) {
+    logger.error(`Failed to mark candidate ${id} viewed: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Failed to mark candidate viewed" });
+  }
+};
+
+const marksSchema = z
+  .object({ pinned: z.boolean().optional(), favorite: z.boolean().optional(), seen: z.boolean().optional(), interviewed: z.boolean().optional() })
+  .strict();
+
+/** PUT /candidates/:id/marks — pin, favourite, or mark seen/unseen. */
+export const setCandidateMarks = async (req: Request, res: Response) => {
+  const id = parseInt((req.params.id ?? "").toString());
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid candidate ID" });
+    return;
+  }
+  const parsed = marksSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Validation failed" });
+    return;
+  }
+  try {
+    await candidateService.setMarks(id, parsed.data, req.user.id);
+    res.status(200).json({ data: { id, ...parsed.data } });
+  } catch (error) {
+    logger.error(`Failed to set marks on candidate ${id}: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Failed to update candidate" });
+  }
+};
+
+/** GET /candidates/ids — Procenter: the ids of the whole filtered list, in order (?job= for one job). */
+/** Procenter: provinces / municípios / bairros applicants gave, for the location filter. */
+export const getCandidateLocations = async (req: Request, res: Response) => {
+  try {
+    const job = req.query.job ? parseInt(req.query.job.toString()) : undefined;
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json({ data: await locationOptions(job && !isNaN(job) ? job : undefined) });
+  } catch (error) {
+    logger.error(`Failed to fetch candidate locations: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Failed to fetch locations" });
+  }
+};
+
+export const getCandidateIds = async (req: Request, res: Response) => {
+  try {
+    const job = req.query.job ? parseInt(req.query.job.toString()) : undefined;
+    const filters = parseListFilters(req);
+    if (!filters || (job !== undefined && isNaN(job))) {
+      res.status(400).json({ error: "Invalid filters" });
+      return;
+    }
+    res.status(200).json({ data: await candidateService.getIds(job, filters) });
+  } catch (error) {
+    logger.error(`Failed to fetch candidate ids: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Failed to fetch candidates" });
   }
 };

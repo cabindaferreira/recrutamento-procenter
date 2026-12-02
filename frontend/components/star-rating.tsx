@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { StarIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 
-export const RATING_LABELS = ["Poor", "Below average", "Average", "Good", "Excellent"];
+export const RATING_LABELS = ["Fraco", "Abaixo da média", "Médio", "Bom", "Excelente"];
 
 interface StarRatingProps {
   value: number | null;

@@ -19,7 +19,11 @@ import {
 } from "@/components/ui/table";
 import { ListSectionSpinner } from "@/components/dashboard-main-loading";
 import { TableFooter } from "@/components/table/table-footer";
+import { ROLES } from "../_lib/user-utils";
 import type { User } from "@/types";
+
+const roleLabel = (role: string) =>
+  ROLES.find((r) => r.value === role)?.label ?? role.replace(/_/g, " ");
 import { getDisplayName } from "../_lib/user-utils";
 
 interface UsersTableProps {
@@ -49,16 +53,16 @@ export function UsersTable({
         <TableHeader>
           <TableRow className="border-b border-slate-300 dark:border-neutral-700 bg-slate-100/70 dark:bg-neutral-800/60 hover:bg-slate-100/70 dark:hover:bg-neutral-800/60">
             <TableHead className="h-11 px-6 font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
-              Name
+              Nome
             </TableHead>
             <TableHead className="h-11 px-6 font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
               Email
             </TableHead>
             <TableHead className="h-11 px-6 font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
-              Role
+              Função
             </TableHead>
             <TableHead className="h-11 px-6 w-44 text-right font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
-              Actions
+              Ações
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -72,7 +76,7 @@ export function UsersTable({
           ) : users.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="h-32 text-center text-slate-400 text-sm">
-                No users found.
+                Nenhum utilizador encontrado.
               </TableCell>
             </TableRow>
           ) : (
@@ -87,20 +91,20 @@ export function UsersTable({
                 <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
                   {u.email}
                 </TableCell>
-                <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal capitalize">
-                  {u.role.replace(/_/g, " ")}
+                <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
+                  {roleLabel(u.role)}
                 </TableCell>
                 <TableCell className="h-12 px-6 py-0" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-end gap-2">
                     <RowEditButton onClick={() => onEdit(u)} />
                     <RowDeleteButton
                       disabled={u.id === currentUserId}
-                      title={u.id === currentUserId ? "You cannot remove your own account" : undefined}
+                      title={u.id === currentUserId ? "Não pode remover a sua própria conta" : undefined}
                       onClick={() => onRemove(u)}
                     />
                     <DropdownMenu>
                       <DropdownMenuTrigger
-                        aria-label={`More actions for ${getDisplayName(u)}`}
+                        aria-label={`Mais ações para ${getDisplayName(u)}`}
                         className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800"
                       >
                         <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" strokeWidth={2} />
@@ -112,11 +116,11 @@ export function UsersTable({
                           onClick={() => onSendResetLink(u)}
                         >
                           <HugeiconsIcon icon={MailSend01Icon} />
-                          Send password reset link
+                          Enviar ligação de reposição de senha
                         </DropdownMenuItem>
                         <DropdownMenuItem className="cursor-pointer" onClick={() => onSetPassword(u)}>
                           <HugeiconsIcon icon={LockPasswordIcon} />
-                          Set new password
+                          Definir nova senha
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -128,7 +132,7 @@ export function UsersTable({
         </TableBody>
       </Table>
 
-      <TableFooter isLoading={loading} label="user" count={users.length} />
+      <TableFooter isLoading={loading} label="utilizador" labelPlural="utilizadores" count={users.length} />
     </div>
   );
 }

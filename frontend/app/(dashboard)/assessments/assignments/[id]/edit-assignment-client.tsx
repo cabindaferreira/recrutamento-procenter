@@ -13,9 +13,9 @@ export function EditAssignmentClient({ id }: { id: number }) {
   if (isLoading) return <DashboardMainLoading />;
   if (!data?.data) {
     return (
-      <NotFoundState title="Assignment not found" description="It may have been deleted, or the link may be wrong.">
+      <NotFoundState title="Trabalho não encontrado" description="Pode ter sido eliminado, ou a ligação pode estar errada.">
         <Button size="lg" render={<Link href="/assessments?tab=assignments" />}>
-          Back to assignments
+          Voltar aos trabalhos
         </Button>
       </NotFoundState>
     );

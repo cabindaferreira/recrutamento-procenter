@@ -1,3 +1,4 @@
+import { formatTestSlot, testBookingService } from "../test-booking/test-booking.service";
 import { eq, and, desc, asc, inArray, ilike, ne, or, sql } from "drizzle-orm";
 import { db } from "../../db";
 import {
@@ -33,6 +34,8 @@ import { applicationReceivedEmail } from "../../shared/services/candidate-emails
 import { emailContext, sendCandidateEmail } from "../../shared/services/candidate-mailer";
 import { cleanObject as clean } from "../../utils/object.utils";
 import logger from "../../utils/logger";
+import { locationConditions } from "./candidate-location";
+import { sendRecruiterApplicationEmail } from "../../shared/services/recruiter-notify";
 import { getErrorMessage, safeErrorMessage } from "../../utils/error.utils";
 import { hasPgCode, PG_UNIQUE_VIOLATION } from "../../utils/pg-errors";
 
@@ -83,6 +86,8 @@ export interface CandidateApplyInput {
   /** The id POST /public/upload/resume gave back for the CV. */
   resumeUploadId?: string | null | undefined;
   customAnswers?: CustomAnswerInput[] | undefined;
+  /** Procenter: ISO instant of the in-person test hour */
+  testSlot?: string | undefined;
 }
 
 export const CANDIDATE_FLAG_FILTERS = [
@@ -111,10 +116,34 @@ function flagCondition(flag: CandidateFlagFilter) {
   }
 }
 
+/** Procenter: quick filters on the team's own marks. */
+export const CANDIDATE_MARK_FILTERS = ["unseen", "seen", "favorite", "pinned", "interviewed", "not_interviewed"] as const;
+export type CandidateMarkFilter = (typeof CANDIDATE_MARK_FILTERS)[number];
+
+function markCondition(mark: CandidateMarkFilter) {
+  switch (mark) {
+    case "unseen":
+      return sql`${candidates.viewedAt} is null`;
+    case "seen":
+      return sql`${candidates.viewedAt} is not null`;
+    case "favorite":
+      return eq(candidates.favorite, true);
+    case "pinned":
+      return sql`${candidates.pinnedAt} is not null`;
+    case "interviewed":
+      return sql`${candidates.interviewedAt} is not null`;
+    case "not_interviewed":
+      return sql`${candidates.interviewedAt} is null`;
+  }
+}
+
 export interface CandidateFilters {
   stageId?: number | undefined;
   search?: string | undefined;
+  /** Procenter: seen / unseen / favourite / pinned. */
+  mark?: CandidateMarkFilter | undefined;
   status?:
+    | "not_rejected"
     | "active"
     | "rejected"
     | "offered"
@@ -131,6 +160,13 @@ export interface CandidateFilters {
   fullyScored?: boolean | undefined;
   /** Only candidates whose CV shows at least this many years of work (an estimate). */
   minExperienceYears?: number | undefined;
+  /** Procenter: applied on or after this day / on or before this day ("YYYY-MM-DD", Luanda time). */
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
+  /** Procenter: where the applicant lives (answers to the location questions). */
+  province?: string | undefined;
+  municipalities?: string[] | undefined;
+  bairro?: string | undefined;
   page?: number;
   limit?: number;
   teamUserId?: number;
@@ -179,7 +215,9 @@ function buildCandidateWhere(
   if (jobId) conditions.push(eq(candidates.jobId, jobId));
   if (filters.stageId)
     conditions.push(eq(candidates.currentStageId, filters.stageId));
-  if (filters.status) conditions.push(eq(candidates.status, filters.status));
+  if (filters.status === "not_rejected") conditions.push(ne(candidates.status, "rejected"));
+  else if (filters.status) conditions.push(eq(candidates.status, filters.status));
+  if (filters.mark) conditions.push(markCondition(filters.mark));
   if (filters.search) {
     // By name or email, or by anything written in the CV.
     conditions.push(or(nameMatches(filters.search), cvMatches(filters.search)));
@@ -191,6 +229,18 @@ function buildCandidateWhere(
     conditions.push(cvExperienceAtLeast(filters.minExperienceYears));
   }
   if (filters.flag) conditions.push(flagCondition(filters.flag));
+  conditions.push(...locationConditions(filters));
+  // applied_at is stored in UTC; the days the team picks are Luanda days.
+  if (filters.dateFrom) {
+    conditions.push(
+      sql`${candidates.appliedAt} >= ((${filters.dateFrom}::date::timestamp at time zone 'Africa/Luanda') at time zone 'UTC')`,
+    );
+  }
+  if (filters.dateTo) {
+    conditions.push(
+      sql`${candidates.appliedAt} < (((${filters.dateTo}::date + 1)::timestamp at time zone 'Africa/Luanda') at time zone 'UTC')`,
+    );
+  }
   if (filters.fullyScored) {
     // Scored on every part the candidate's job weights above zero. A subquery, so it also works
     // in the count query, which does not join the jobs table.
@@ -223,6 +273,16 @@ const scoreColumns = {
   knockedOut: candidates.knockedOut,
   assessmentPassed: candidates.assessmentPassed,
   assessmentExpired: candidates.assessmentExpired,
+  // Procenter marks
+  viewedAt: candidates.viewedAt,
+  pinned: sql<boolean>`${candidates.pinnedAt} is not null`,
+  favorite: candidates.favorite,
+  interviewedAt: candidates.interviewedAt,
+  interviewedByName: sql<string | null>`(select u.name from users u where u.id = ${candidates.interviewedBy})`,
+  viewedByName: sql<string | null>`(select u.name from users u where u.id = ${candidates.viewedBy})`,
+  // Procenter: candidate number, in order of application (1 = first ever received).
+  number: sql<number>`(select count(*)::int from candidates cn
+    where (cn.applied_at, cn.id) <= (${candidates.appliedAt}, ${candidates.id}))`,
   /** How many parts the job weights above zero, so "2 of 4 scored" knows the 4. */
   weightedParts: sql<number>`(
     (${jobs.scoreWeightQuestions} > 0)::int + (${jobs.scoreWeightAssessment} > 0)::int
@@ -341,10 +401,13 @@ async function sendApplicationConfirmationEmail(
 
     if (!job) return;
 
+    const booking = await testBookingService.forCandidate(candidate.id);
+    const schedule = booking ? await testBookingService.getSchedule() : null;
     const email = applicationReceivedEmail({
       ...(await emailContext("application_received")),
       candidateName: `${candidate.firstName} ${candidate.lastName}`,
       jobTitle: job.title,
+      ...(booking && schedule ? { test: { when: formatTestSlot(new Date(booking.slotAt)), location: schedule.location } } : {}),
     });
     await sendCandidateEmail({
       candidateId: candidate.id,
@@ -359,7 +422,7 @@ async function sendApplicationConfirmationEmail(
 
 export const candidateService = {
   async apply(jobId: number, input: CandidateApplyInput) {
-    const { customAnswers, resumeUploadId, ...rest } = input;
+    const { customAnswers, resumeUploadId, testSlot, ...rest } = input;
     const normalizedEmail = rest.email.trim().toLowerCase();
     const candidateData = { ...rest, email: normalizedEmail };
 
@@ -438,11 +501,15 @@ export const candidateService = {
           }
         }
 
+        // Procenter: the in-person test, in the same transaction (a full hour cancels the application)
+        if (testSlot) await testBookingService.book(tx, candidate.id, jobId, testSlot);
+
         // Questions score and knockout flag, from the options they picked.
         return (await scoringService.recompute(candidate.id, tx)) ?? candidate;
       }).then((candidate) => {
         socketService.notifyCandidateApplied(jobId);
         void sendApplicationConfirmationEmail(candidate, jobId);
+        void sendRecruiterApplicationEmail(candidate, jobId);
         return candidate;
       });
     } catch (err) {
@@ -451,6 +518,51 @@ export const candidateService = {
       }
       throw err;
     }
+  },
+
+  /** Procenter: the first time someone opens the application it is marked as seen, by them. */
+  async markViewed(id: number, userId: number) {
+    await db
+      .update(candidates)
+      .set({ viewedAt: new Date(), viewedBy: userId })
+      .where(and(eq(candidates.id, id), sql`${candidates.viewedAt} is null`));
+  },
+
+  /** Procenter: pin / favourite / back to unseen. Only the fields given change. */
+  async setMarks(id: number, marks: { pinned?: boolean; favorite?: boolean; seen?: boolean; interviewed?: boolean }, userId: number) {
+    const set: Partial<typeof candidates.$inferInsert> = {};
+    if (marks.pinned !== undefined) set.pinnedAt = marks.pinned ? new Date() : null;
+    if (marks.favorite !== undefined) set.favorite = marks.favorite;
+    if (marks.interviewed !== undefined) {
+      set.interviewedAt = marks.interviewed ? new Date() : null;
+      set.interviewedBy = marks.interviewed ? userId : null;
+    }
+    if (marks.seen !== undefined) {
+      set.viewedAt = marks.seen ? new Date() : null;
+      set.viewedBy = marks.seen ? userId : null;
+    }
+    if (Object.keys(set).length === 0) return;
+    await db.update(candidates).set(set).where(eq(candidates.id, id));
+  },
+
+  /** Procenter: every id the list would show, in the list's order, for Anterior / Seguinte. */
+  async getIds(jobId: number | undefined, filters: CandidateFilters = {}) {
+    const rows = await db
+      .select({ id: candidates.id })
+      .from(candidates)
+      .leftJoin(jobPipelineStages, eq(candidates.currentStageId, jobPipelineStages.id))
+      .leftJoin(jobs, eq(candidates.jobId, jobs.id))
+      .where(buildCandidateWhere(jobId, filters))
+      .orderBy(
+        sql`${candidates.pinnedAt} desc nulls last`,
+        ...(filters.sort === "score"
+          ? SCORE_ORDER
+          : filters.search
+            ? relevanceOrder(filters.search)
+            : [desc(candidates.appliedAt)]),
+      )
+      .limit(BOARD_MAX_CANDIDATES);
+    return rows.map((r) => r.id);
   },
 
   async getAll(jobId: number | undefined, filters: CandidateFilters = {}) {
@@ -485,6 +597,8 @@ export const candidateService = {
         .leftJoin(jobs, eq(candidates.jobId, jobs.id))
         .where(where)
         .orderBy(
+          // Procenter: pinned candidates always on top, most recently pinned first.
+          sql`${candidates.pinnedAt} desc nulls last`,
           ...(rest.sort === "score"
             ? SCORE_ORDER
             : rest.search

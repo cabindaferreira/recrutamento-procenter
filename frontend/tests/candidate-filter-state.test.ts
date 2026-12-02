@@ -25,7 +25,7 @@ describe("filters in the address", () => {
   });
 
   it("round-trips, including a minimum score of 0", () => {
-    const state = { ...EMPTY_FILTERS, jobId: 3, status: "active" as const, minScore: 0, flag: "flagged" as const };
+    const state = { ...EMPTY_FILTERS, jobId: 3, status: "not_rejected" as const, minScore: 0, flag: "flagged" as const };
     expect(parseFilterState(toFilterParams(state))).toEqual(state);
   });
 
@@ -44,7 +44,7 @@ describe("filter chips", () => {
 
   it("has one chip per filter that is on, naming the position", () => {
     const chips = activeFilterChips(
-      { ...EMPTY_FILTERS, jobId: 3, minScore: 70, flag: "none", fullyScored: true, status: "active" },
+      { ...EMPTY_FILTERS, jobId: 3, minScore: 70, flag: "none", fullyScored: true, status: "not_rejected" },
       jobs,
     );
     expect(chips.map((c) => c.label)).toEqual([
@@ -68,7 +68,7 @@ describe("filter chips", () => {
 
   it("counts only the filters that live inside the Filters menu", () => {
     expect(filtersMenuCount({ ...EMPTY_FILTERS, jobId: 3, sort: "score" })).toBe(0);
-    expect(filtersMenuCount({ ...EMPTY_FILTERS, status: "active", minScore: 0, fullyScored: true })).toBe(3);
+    expect(filtersMenuCount({ ...EMPTY_FILTERS, status: "not_rejected", minScore: 0, fullyScored: true })).toBe(3);
   });
 });
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { CareersHeader, CareersJobsList, pageWidth } from "./_components/careers-jobs-list";
-import { getCompanyInfo, getPublishedJobs } from "./_lib/careers-api";
+import { CareersHeader, CareersInfo, CareersJobsList, pageWidth } from "./_components/careers-jobs-list";
+import { getCompanyInfo, getPublicJob, getPublishedJobs } from "./_lib/careers-api";
+import { jobSummary } from "./_lib/careers-utils";
 import { careersMetadata } from "./_lib/job-seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,10 +9,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CareersIndexPage() {
-  const [jobs, company] = await Promise.all([
+  const [rows, company] = await Promise.all([
     getPublishedJobs(),
     getCompanyInfo(),
   ]);
+  // Procenter (Proposta 3 cards): a short summary of each job, from its description
+  const jobs = await Promise.all(
+    rows.map(async (row) => {
+      const detail = await getPublicJob(row.id).catch(() => null);
+      return { ...row, summary: jobSummary(detail?.description ?? null) };
+    }),
+  );
   const brand = company
     ? {
         name: company.name,
@@ -28,16 +36,17 @@ export default async function CareersIndexPage() {
           <CareersHeader brand={brand} />
           <div className={`${pageWidth} py-16 text-center`}>
             <p className="text-[15px] font-semibold text-slate-900 dark:text-neutral-100">
-              No open roles right now
+              De momento não há vagas abertas
             </p>
             <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
-              New roles are posted here as they open. Please check back soon.
+              As novas vagas são publicadas aqui assim que abrem. Volte a visitar-nos em breve.
             </p>
           </div>
         </>
       ) : (
         <CareersJobsList jobs={jobs} brand={brand} />
       )}
+      <CareersInfo />
     </div>
   );
 }

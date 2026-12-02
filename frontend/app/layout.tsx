@@ -23,9 +23,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OpenATS",
-  description: "Open Source Applicant Tracking System",
-  icons: { icon: "/icon-light.png" },
+  title: "Procenter — Recrutamento",
+  description: "Portal de recrutamento da Procenter",
+  icons: { icon: "/assets/procenter/favicon.png", shortcut: "/assets/procenter/favicon.png", apple: "/assets/procenter/favicon.png" },
 };
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt"
       className={`${googleSans.variable} ${changaOne.variable}`}
       suppressHydrationWarning
     >
@@ -54,7 +54,7 @@ export default function RootLayout({
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

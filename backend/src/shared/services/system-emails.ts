@@ -54,11 +54,12 @@ export const SYSTEM_EMAILS: Record<SystemEmailPurpose, SystemEmailDefinition> = 
     description: "Sent to a candidate as soon as they apply.",
     appends: null,
     variables: [CANDIDATE, JOB, COMPANY],
-    subject: "{{job_title}} - Thank you for your application",
+    subject: "🎉 Candidatura submetida com sucesso - {{job_title}}",
     bodyHtml: p(
-      "Hello {{candidate_name}},",
-      "Thank you for applying for <strong>{{job_title}}</strong>. We have your application and will review it carefully.",
-      "If your experience matches what we are looking for, we will contact you about the next steps.",
+      "Olá {{candidate_name}},",
+      "A sua candidatura à vaga de <strong>{{job_title}}</strong> foi <strong>submetida com sucesso</strong>! 🎉 Já está em boas mãos.",
+      "A equipa da {{company_name}} vai agora analisar o seu perfil com atenção. Agora é a parte fácil para si: <strong>é só aguardar</strong> — se o seu perfil avançar, entraremos em contacto por este email com os próximos passos da avaliação.",
+      "Guarde este email como comprovativo da sua candidatura. Desejamos-lhe a maior sorte! 🍀",
     ),
   },
   assessment_invite: {
@@ -104,8 +105,8 @@ export const SYSTEM_EMAILS: Record<SystemEmailPurpose, SystemEmailDefinition> = 
     variables: [CANDIDATE, EVENT, JOB, COMPANY],
     subject: "{{event_name}} — {{job_title}}",
     bodyHtml: p(
-      "Hello {{candidate_name}},",
-      "We would like to invite you to an interview. Please choose a time that suits you.",
+      "Olá, {{candidate_name}},",
+      "Gostaríamos de o(a) convidar para uma entrevista. Escolha, no botão abaixo, o horário que lhe for mais conveniente.",
     ),
   },
   interview_confirmed: {
@@ -113,10 +114,10 @@ export const SYSTEM_EMAILS: Record<SystemEmailPurpose, SystemEmailDefinition> = 
     description: "Sent when a candidate picks a time.",
     appends: "The date, time, duration and address, and the “Join the meeting” button for a video call.",
     variables: [CANDIDATE, EVENT, COMPANY],
-    subject: "Interview Confirmed — {{event_name}}",
+    subject: "Entrevista confirmada — {{event_name}}",
     bodyHtml: p(
-      "Hello {{candidate_name}},",
-      "Your interview <strong>{{event_name}}</strong> is confirmed. Here are the details. If you have any questions, please contact the hiring team.",
+      "Olá, {{candidate_name}},",
+      "A sua entrevista <strong>{{event_name}}</strong> está confirmada. Seguem os detalhes. Se tiver alguma dúvida, contacte a equipa de recrutamento pelo 941 001 111 ou recrutamento@procenter.co.ao.",
     ),
   },
   interview_cancelled: {
@@ -124,11 +125,11 @@ export const SYSTEM_EMAILS: Record<SystemEmailPurpose, SystemEmailDefinition> = 
     description: "Sent when you cancel an interview the candidate had confirmed.",
     appends: "The date and time that were cancelled.",
     variables: [CANDIDATE, EVENT, COMPANY],
-    subject: "Interview Cancelled — {{event_name}}",
+    subject: "Entrevista cancelada — {{event_name}}",
     bodyHtml: p(
-      "Hello {{candidate_name}},",
-      "Your interview <strong>{{event_name}}</strong> has been cancelled.",
-      "The hiring team will contact you if a new time is arranged. We are sorry for the inconvenience.",
+      "Olá, {{candidate_name}},",
+      "A sua entrevista <strong>{{event_name}}</strong> foi cancelada.",
+      "A equipa de recrutamento entrará em contacto consigo se for marcada uma nova data. Pedimos desculpa pelo incómodo.",
     ),
   },
   offer: {

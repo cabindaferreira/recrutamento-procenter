@@ -39,7 +39,7 @@ export function OverviewHeader({
 }: OverviewHeaderProps) {
   const periodItems = PERIODS.map((p) => ({ value: p.value, label: p.label }));
   const departmentItems = [
-    { value: "all", label: "All departments" },
+    { value: "all", label: "Todos os departamentos" },
     ...departments.map((d) => ({ value: String(d.id), label: d.name })),
   ];
 
@@ -47,10 +47,10 @@ export function OverviewHeader({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-2xl font-semibold leading-none text-slate-900 dark:text-neutral-100">
-          {firstName ? `Welcome back, ${firstName}` : "Welcome back"} <span aria-hidden>👋</span>
+          {firstName ? `Bem-vindo de volta, ${firstName}` : "Bem-vindo de volta"} <span aria-hidden>👋</span>
         </h1>
         <p className="mt-2 text-sm text-slate-500 dark:text-neutral-400">
-          Here&apos;s what needs you today, and how hiring is going.
+          Aqui está o que precisa de si hoje, e como está a correr o recrutamento.
         </p>
       </div>
 
@@ -60,7 +60,7 @@ export function OverviewHeader({
           value={period}
           onValueChange={(v) => v && onPeriodChange(v as Period)}
         >
-          <SelectTrigger aria-label="Time period" className={triggerCls}>
+          <SelectTrigger aria-label="Período de tempo" className={triggerCls}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent className={contentCls}>
@@ -77,7 +77,7 @@ export function OverviewHeader({
           value={departmentId}
           onValueChange={(v) => v && onDepartmentChange(v)}
         >
-          <SelectTrigger aria-label="Department" className={triggerCls}>
+          <SelectTrigger aria-label="Departamento" className={triggerCls}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent className={contentCls}>
@@ -96,7 +96,7 @@ export function OverviewHeader({
             className="h-9 cursor-pointer gap-2 border-none bg-theme px-4 text-sm font-semibold text-white shadow-none hover:bg-theme-hover"
           >
             <HugeiconsIcon icon={Download05Icon} className="size-4" strokeWidth={2} />
-            Export report
+            Exportar relatório
           </Button>
         )}
       </div>

@@ -57,9 +57,9 @@ export function CurrencySelect({
       // Button shows only the code
       describe={(code) => ({ label: code })}
       compact
-      ariaLabel="Currency"
-      searchPlaceholder="Search by code or name"
-      emptyText="No currency matches that."
+      ariaLabel="Moeda"
+      searchPlaceholder="Pesquisar por código ou nome"
+      emptyText="Nenhuma moeda corresponde a isso."
       className={className}
     />
   );

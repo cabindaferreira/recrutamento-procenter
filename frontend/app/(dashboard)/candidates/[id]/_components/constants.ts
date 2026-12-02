@@ -53,14 +53,33 @@ export const OFFER_STATUS_STYLES: Record<
   },
 };
 
+/** Visible labels for the candidate status (values stay the same for logic) */
+export const CANDIDATE_STATUS_LABELS: Record<string, string> = {
+  active: "Ativo",
+  rejected: "Rejeitado",
+  offered: "Com proposta",
+  hired: "Contratado",
+  withdrawn: "Retirado",
+};
+
+/** Visible labels for the offer status (values stay the same for logic) */
+export const OFFER_STATUS_LABELS: Record<string, string> = {
+  draft: "Rascunho",
+  sent: "Enviada",
+  viewed: "Visualizada",
+  accepted: "Aceite",
+  declined: "Recusada",
+  expired: "Expirada",
+};
+
 export const REJECTION_REASONS = [
-  "Lack of required skills",
-  "Insufficient experience",
-  "Compensation mismatch",
-  "Culture/team fit concerns",
-  "Role requirements changed",
-  "Candidate withdrew",
-  "Other",
+  "Falta de competências necessárias",
+  "Experiência insuficiente",
+  "Desacordo na remuneração",
+  "Dúvidas quanto ao enquadramento na cultura/equipa",
+  "Os requisitos da função mudaram",
+  "O candidato desistiu",
+  "Outro",
 ] as const;
 
 export type SectionId =
@@ -76,19 +95,19 @@ export type SectionId =
   | "assignments";
 
 export const SECTIONS = [
-  { id: "cv-text" as SectionId, label: "CV Summary", icon: TextAlignLeftIcon },
+  { id: "cv-text" as SectionId, label: "Resumo do CV", icon: TextAlignLeftIcon },
   // Only when AI analysis is on
-  { id: "ai-analysis" as SectionId, label: "AI analysis", icon: AiScanTextIcon },
-  { id: "answers" as SectionId, label: "Answers", icon: QuestionIcon },
-  { id: "history" as SectionId, label: "Stage History", icon: Clock01Icon },
-  { id: "offer" as SectionId, label: "Offer", icon: TelegramIcon },
-  { id: "interviews" as SectionId, label: "Interviews", icon: CoPresentIcon },
-  { id: "rejection" as SectionId, label: "Rejection", icon: UserRemove01Icon },
-  { id: "email" as SectionId, label: "Send Email", icon: Mail01Icon },
+  { id: "ai-analysis" as SectionId, label: "Análise de IA", icon: AiScanTextIcon },
+  { id: "answers" as SectionId, label: "Respostas", icon: QuestionIcon },
+  { id: "history" as SectionId, label: "Histórico de Etapas", icon: Clock01Icon },
+  { id: "offer" as SectionId, label: "Proposta", icon: TelegramIcon },
+  { id: "interviews" as SectionId, label: "Entrevistas", icon: CoPresentIcon },
+  { id: "rejection" as SectionId, label: "Rejeição", icon: UserRemove01Icon },
+  { id: "email" as SectionId, label: "Enviar Email", icon: Mail01Icon },
   {
     id: "scores" as SectionId,
-    label: "Scores",
+    label: "Pontuações",
     icon: Quiz03Icon,
   },
-  { id: "assignments" as SectionId, label: "Assignments", icon: TaskDone01Icon },
+  { id: "assignments" as SectionId, label: "Trabalhos", icon: TaskDone01Icon },
 ];

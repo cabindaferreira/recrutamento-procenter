@@ -100,7 +100,7 @@ describe("the filter bar", () => {
   });
 
   it("counts the filters inside the Filters menu on its button", () => {
-    setup({ ...EMPTY_FILTERS, status: "active", minScore: 70 });
+    setup({ ...EMPTY_FILTERS, status: "not_rejected", minScore: 70 });
     expect(screen.getByRole("button", { name: "Filters, 2 on" })).toBeTruthy();
   });
 
@@ -141,7 +141,7 @@ describe("the filter bar", () => {
   });
 
   it("leaves what you are typing alone while the filter itself has not changed", async () => {
-    const { update } = setup({ ...EMPTY_FILTERS, status: "active" });
+    const { update } = setup({ ...EMPTY_FILTERS, status: "not_rejected" });
     open(screen.getByRole("button", { name: /^Filters/ }));
     const input = (await screen.findByLabelText("Minimum score")) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "6" } });

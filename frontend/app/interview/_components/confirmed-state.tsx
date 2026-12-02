@@ -19,14 +19,14 @@ export default function ConfirmedState({ jobTitle }: Props) {
           />
         </div>
         <h1 className="text-2xl font-semibold text-slate-900 dark:text-neutral-100">
-          You&apos;re all set
+          Está tudo marcado
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-neutral-400">
-          Your interview for <strong className="font-medium text-slate-700 dark:text-neutral-200">{jobTitle}</strong>{" "}
-          is confirmed. A confirmation email with the details is on its way.
+          A sua entrevista para a vaga de <strong className="font-medium text-slate-700 dark:text-neutral-200">{jobTitle}</strong>{" "}
+          está confirmada. Vai receber um email de confirmação com todos os detalhes.
         </p>
         <p className="mt-8 text-xs text-slate-400 dark:text-neutral-500">
-          Powered by OpenATS
+          Powered by Procenter
         </p>
       </div>
     </div>

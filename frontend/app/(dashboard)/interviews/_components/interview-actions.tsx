@@ -19,22 +19,22 @@ export function InterviewActions({
       <Button
         type="button"
         variant="cancel"
-        aria-label={`Add feedback for ${interview.candidateName}`}
+        aria-label={`Adicionar comentários sobre ${interview.candidateName}`}
         onClick={() => onFeedback(interview)}
         className="h-8 cursor-pointer gap-1.5 px-3 text-sm"
       >
         <HugeiconsIcon icon={Message02Icon} className="size-4" strokeWidth={1.75} />
-        Feedback
+        Comentários
       </Button>
       <Button
         type="button"
         variant="cancel"
-        aria-label={`Edit the interview with ${interview.candidateName}`}
+        aria-label={`Editar a entrevista com ${interview.candidateName}`}
         onClick={() => onEdit(interview)}
         className="h-8 cursor-pointer gap-1.5 px-3 text-sm"
       >
         <HugeiconsIcon icon={Edit02Icon} className="size-4" strokeWidth={1.75} />
-        Edit
+        Editar
       </Button>
     </div>
   );

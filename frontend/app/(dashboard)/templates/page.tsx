@@ -6,5 +6,9 @@ export default async function TemplatesPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { tab } = await searchParams;
-  return <TemplatesPageClient tab={tab === "automatic" ? "automatic" : "yours"} />;
+  return (
+    <TemplatesPageClient
+      tab={tab === "automatic" ? "automatic" : tab === "form" ? "form" : "yours"}
+    />
+  );
 }

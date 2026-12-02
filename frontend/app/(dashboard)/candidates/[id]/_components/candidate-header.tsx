@@ -8,7 +8,17 @@ import {
   Clock01Icon,
   Edit02Icon,
   File01Icon,
+  ArrowTurnBackwardIcon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  PinIcon,
+  StarIcon,
+  CoPresentIcon,
+  ViewIcon,
+  ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
+import { toast } from "sonner";
+import { useSetCandidateMarks, useUnrejectCandidate } from "@/hooks/queries/use-candidates";
 import { Badge } from "@/components/ui/badge";
 import { ScoreBadge } from "@/components/score-badge";
 import { RowDeleteButton } from "@/components/table/row-actions";
@@ -21,8 +31,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { OFFER_STATUS_STYLES } from "./constants";
+import { CANDIDATE_STATUS_LABELS, OFFER_STATUS_LABELS, OFFER_STATUS_STYLES } from "./constants";
 import { formatDate } from "@/lib/format";
+import { TestBookingLine } from "./test-booking-line";
 import { useIsManager } from "@/hooks/use-role";
 import type { useMoveCandidateStage } from "@/hooks/queries/use-candidates";
 import type { CandidateDetail, Offer, PipelineStage } from "@/types";
@@ -44,6 +55,8 @@ interface CandidateHeaderProps {
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** Procenter: where this candidate sits in the list, with Anterior / Seguinte. */
+  nav?: { position: number; total: number; onPrev?: (() => void) | undefined; onNext?: (() => void) | undefined };
 }
 
 export function CandidateHeader({
@@ -62,8 +75,29 @@ export function CandidateHeader({
   onClose,
   onEdit,
   onDelete,
+  nav,
 }: CandidateHeaderProps) {
   const isManager = useIsManager();
+  const marks = useSetCandidateMarks();
+  const unreject = useUnrejectCandidate();
+  const pinned = !!candidate.pinned;
+  const favorite = !!candidate.favorite;
+  const interviewed = !!candidate.interviewedAt;
+  const setMark = (m: { pinned?: boolean; favorite?: boolean; seen?: boolean; interviewed?: boolean }, done: string) =>
+    marks.mutate(
+      { id: candidate.id, marks: m },
+      {
+        onSuccess: () => toast.success(done),
+        onError: () => toast.error("Não foi possível guardar a alteração"),
+      },
+    );
+  const reevaluate = () =>
+    unreject.mutate(candidate.id, {
+      onSuccess: () => toast.success(`${candidate.firstName} voltou a ser avaliado(a) e está de novo no pipeline`),
+      onError: (error) => toast.error(error.message || "Não foi possível reavaliar o candidato"),
+    });
+  const markBtn = (on: boolean, onCls: string) =>
+    `h-9 gap-2 px-3.5 text-sm ${on ? onCls : ""}`;
   const offerStyle = offer
     ? (OFFER_STATUS_STYLES[offer.status] ?? OFFER_STATUS_STYLES.draft)
     : null;
@@ -75,19 +109,59 @@ export function CandidateHeader({
     label: stage.name,
   }));
   const selectedStageName =
-    selectedStage?.name ?? candidate.stageName ?? "Select stage";
+    selectedStage?.name ?? candidate.stageName ?? "Selecionar etapa";
 
   return (
     <div className="shrink-0 border-b border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+      {nav && (
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2 sm:px-6 dark:border-neutral-800">
+          <Button
+            variant="cancel"
+            onClick={nav.onPrev}
+            disabled={!nav.onPrev}
+            title="Candidato anterior (tecla ←)"
+            className="h-8 gap-1.5 px-3 text-sm"
+          >
+            <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" strokeWidth={2} />
+            Anterior
+          </Button>
+          <span className="text-sm font-medium tabular-nums text-slate-500 dark:text-neutral-400">
+            Candidato {nav.position} de {nav.total}
+          </span>
+          <Button
+            variant="cancel"
+            onClick={nav.onNext}
+            disabled={!nav.onNext}
+            title="Candidato seguinte (tecla →)"
+            className="h-8 gap-1.5 px-3 text-sm"
+          >
+            Seguinte
+            <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" strokeWidth={2} />
+          </Button>
+        </div>
+      )}
       <div className="px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold leading-tight text-slate-950 dark:text-neutral-50">
-              {candidate.firstName} {candidate.lastName}
+            <h1 className="flex min-w-0 items-center gap-2 text-2xl font-bold leading-tight text-slate-950 dark:text-neutral-50">
+              {pinned && (
+                <HugeiconsIcon icon={PinIcon} className="size-5 shrink-0 fill-current text-theme" aria-label="Fixado" />
+              )}
+              {favorite && (
+                <HugeiconsIcon icon={StarIcon} className="size-5 shrink-0 fill-current text-amber-500" aria-label="Favorito" />
+              )}
+              {candidate.number ? (
+                <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-base font-semibold tabular-nums text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+                  #{candidate.number}
+                </span>
+              ) : null}
+              <span className="truncate">
+                {candidate.firstName} {candidate.lastName}
+              </span>
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium text-slate-500 dark:text-neutral-400">
               <span className="truncate">
-                {candidate.jobTitle ?? "Unknown position"}
+                {candidate.jobTitle ?? "Vaga desconhecida"}
               </span>
               <Badge
                 className={`rounded-md border-none px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider shadow-none ${
@@ -102,13 +176,13 @@ export function CandidateHeader({
                           : "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400"
                 }`}
               >
-                {candidate.status}
+                {CANDIDATE_STATUS_LABELS[candidate.status] ?? candidate.status}
               </Badge>
               <button
                 type="button"
                 onClick={onViewScores}
                 disabled={!onViewScores}
-                title="See the score breakdown"
+                title="Ver o detalhe da pontuação"
                 className="cursor-pointer rounded-md disabled:cursor-default"
               >
                 <ScoreBadge
@@ -125,7 +199,7 @@ export function CandidateHeader({
                 <Badge
                   className={`${offerStyle?.bg} ${offerStyle?.text} rounded-md border-none px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider shadow-none`}
                 >
-                  Offer {offer.status}
+                  Proposta {OFFER_STATUS_LABELS[offer.status] ?? offer.status}
                 </Badge>
               )}
             </div>
@@ -146,19 +220,102 @@ export function CandidateHeader({
                   icon={CallIcon}
                   className="size-5 shrink-0 text-theme dark:text-primary"
                 />
-                <span>{candidate.phone ?? "No phone"}</span>
+                <span>{candidate.phone ?? "Sem telefone"}</span>
               </div>
               <div className="inline-flex items-center gap-2 font-medium">
                 <HugeiconsIcon
                   icon={Clock01Icon}
                   className="size-5 shrink-0 text-theme dark:text-primary"
                 />
-                <span>Applied {formatDate(candidate.appliedAt)}</span>
+                <span>Candidatou-se em {formatDate(candidate.appliedAt)}</span>
+              </div>
+              <TestBookingLine candidateId={candidate.id} />
+              {interviewed && (
+                <div className="inline-flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400">
+                  <HugeiconsIcon icon={CoPresentIcon} className="size-5 shrink-0" />
+                  <span>
+                    Entrevistado em {formatDate(candidate.interviewedAt!)}
+                    {candidate.interviewedByName ? ` (marcado por ${candidate.interviewedByName})` : ""}
+                  </span>
+                </div>
+              )}
+              <div className="inline-flex items-center gap-2 font-medium">
+                <HugeiconsIcon
+                  icon={candidate.viewedAt ? ViewIcon : ViewOffSlashIcon}
+                  className="size-5 shrink-0 text-theme dark:text-primary"
+                />
+                <span>
+                  {candidate.viewedAt
+                    ? `Visto${candidate.viewedByName ? ` por ${candidate.viewedByName}` : ""} em ${formatDate(candidate.viewedAt)}`
+                    : "Ainda não visto"}
+                </span>
+                {isManager && candidate.viewedAt && (
+                  <button
+                    type="button"
+                    onClick={() => setMark({ seen: false }, "Marcado como não visto")}
+                    disabled={marks.isPending}
+                    className="cursor-pointer text-xs font-semibold text-slate-500 underline-offset-2 hover:text-theme hover:underline"
+                  >
+                    Marcar como não visto
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+            {isManager && candidate.status === "rejected" && (
+              <Button
+                variant="cancel"
+                onClick={reevaluate}
+                disabled={unreject.isPending}
+                title="Tirar a rejeição e voltar a avaliar este candidato"
+                className="h-9 gap-2 border-emerald-300 px-3.5 text-sm text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400"
+              >
+                <HugeiconsIcon icon={ArrowTurnBackwardIcon} className="size-4" strokeWidth={1.75} />
+                Reavaliar
+              </Button>
+            )}
+            {isManager && (
+              <>
+                <Button
+                  variant="cancel"
+                  aria-pressed={pinned}
+                  disabled={marks.isPending}
+                  onClick={() => setMark({ pinned: !pinned }, pinned ? "Candidato desafixado" : "Candidato fixado no topo da lista")}
+                  className={markBtn(pinned, "border-theme bg-theme/10 text-theme")}
+                >
+                  <HugeiconsIcon icon={PinIcon} className={`size-4 ${pinned ? "fill-current" : ""}`} strokeWidth={1.75} />
+                  {pinned ? "Fixado" : "Fixar"}
+                </Button>
+                <Button
+                  variant="cancel"
+                  aria-pressed={favorite}
+                  disabled={marks.isPending}
+                  onClick={() => setMark({ favorite: !favorite }, favorite ? "Removido dos favoritos" : "Adicionado aos favoritos")}
+                  className={markBtn(favorite, "border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400")}
+                >
+                  <HugeiconsIcon icon={StarIcon} className={`size-4 ${favorite ? "fill-current" : ""}`} strokeWidth={1.75} />
+                  {favorite ? "Favorito" : "Favoritar"}
+                </Button>
+                <Button
+                  variant="cancel"
+                  aria-pressed={interviewed}
+                  disabled={marks.isPending}
+                  title={interviewed ? "Clique para tirar a marca de entrevistado" : undefined}
+                  onClick={() =>
+                    setMark(
+                      { interviewed: !interviewed },
+                      interviewed ? "Marca de entrevistado removida" : "Marcado como entrevistado",
+                    )
+                  }
+                  className={markBtn(interviewed, "border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400")}
+                >
+                  <HugeiconsIcon icon={CoPresentIcon} className="size-4" strokeWidth={1.75} />
+                  {interviewed ? "Entrevistado" : "Marcar entrevistado"}
+                </Button>
+              </>
+            )}
             <Button
               variant="cancel"
               disabled={!candidate.hasResume}
@@ -166,7 +323,7 @@ export function CandidateHeader({
               className="h-9 gap-2 px-3.5 text-sm"
             >
               <HugeiconsIcon icon={File01Icon} className="size-4" strokeWidth={1.75} />
-              View CV
+              Ver CV
             </Button>
 
             <Select
@@ -178,7 +335,7 @@ export function CandidateHeader({
               }
             >
               <SelectTrigger
-                aria-label="Pipeline stage"
+                aria-label="Etapa do pipeline"
                 className="h-9! rounded-md border border-slate-300 bg-transparent px-3 text-sm font-medium text-slate-700 shadow-none hover:bg-slate-50 focus:ring-0 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800"
               >
                 <SelectValue>{selectedStageName}</SelectValue>
@@ -201,7 +358,7 @@ export function CandidateHeader({
                   onClick={onCancelStageChange}
                   className="h-9 px-3.5 text-sm"
                 >
-                  Cancel
+                  Cancelar
                 </Button>
                 <Button
                   type="button"
@@ -210,7 +367,7 @@ export function CandidateHeader({
                   className="h-9 gap-2 border-none bg-theme px-3.5 text-sm font-semibold text-white hover:bg-theme-hover"
                 >
                   {moveStageMutation.isPending && <Spinner className="size-3.5" />}
-                  {moveStageMutation.isPending ? "Saving" : "Save"}
+                  {moveStageMutation.isPending ? "A guardar" : "Guardar"}
                 </Button>
               </>
             )}
@@ -223,7 +380,7 @@ export function CandidateHeader({
                   className="h-9 gap-2 px-3.5 text-sm"
                 >
                   <HugeiconsIcon icon={Edit02Icon} className="size-4" strokeWidth={1.75} />
-                  Edit
+                  Editar
                 </Button>
                 <RowDeleteButton onClick={onDelete} className="h-9 px-3.5" />
               </>
@@ -232,8 +389,8 @@ export function CandidateHeader({
             <span aria-hidden className="mx-1 hidden h-6 w-px bg-slate-300 lg:block dark:bg-neutral-700" />
             <Button
               variant="ghost"
-              aria-label="Close"
-              title="Close"
+              aria-label="Fechar"
+              title="Fechar"
               onClick={onClose}
               className="size-9 rounded-full p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
             >

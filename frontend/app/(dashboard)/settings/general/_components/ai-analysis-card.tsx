@@ -19,17 +19,17 @@ export function AiAnalysisCard() {
 
   const handleChange = (next: boolean) =>
     update.mutate(next, {
-      onSuccess: () => toast.success(next ? "AI CV analysis turned on" : "AI CV analysis turned off"),
-      onError: (error) => toast.error(error.message || "Failed to change the setting"),
+      onSuccess: () => toast.success(next ? "Análise de CV por IA ativada" : "Análise de CV por IA desativada"),
+      onError: (error) => toast.error(error.message || "Não foi possível alterar a definição"),
     });
 
   return (
     <SettingsSection
-      title="AI CV analysis"
+      title="Análise de CV por IA"
       description={
         <span id="ai-cv-analysis-note">
-          Sends candidates&apos; CVs to Google Gemini, which writes a short summary with strengths and
-          gaps for each one.
+          Envia os CVs dos candidatos para o Google Gemini, que escreve um breve resumo com os pontos
+          fortes e as lacunas de cada um.
         </span>
       }
     >
@@ -37,32 +37,32 @@ export function AiAnalysisCard() {
         <div className="min-w-0">
           <p className="text-sm leading-relaxed text-slate-800 dark:text-neutral-200">
             {isPending ? (
-              "Checking…"
+              "A verificar…"
             ) : isError ? (
-              <span className="text-red-700 dark:text-red-400">Could not load this setting. Try refreshing the page.</span>
+              <span className="text-red-700 dark:text-red-400">Não foi possível carregar esta definição. Tente atualizar a página.</span>
             ) : !configured ? (
               <span className="font-medium text-amber-800 dark:text-amber-300">
-                Add a Gemini API key to use this.{" "}
+                Adicione uma chave de API do Gemini para usar isto.{" "}
                 <span className="font-normal text-slate-600 dark:text-neutral-400">
-                  Set <code className="rounded bg-slate-100 px-1 py-0.5 text-[13px] dark:bg-neutral-800">GEMINI_API_KEY</code>{" "}
-                  for the backend and restart it.
+                  Defina <code className="rounded bg-slate-100 px-1 py-0.5 text-[13px] dark:bg-neutral-800">GEMINI_API_KEY</code>{" "}
+                  no backend e reinicie-o.
                 </span>
               </span>
             ) : on ? (
-              "On. A CV is analysed when a candidate applies, or when their CV is replaced. The notes are not part of the candidate's score."
+              "Ativada. Um CV é analisado quando um candidato se candidata ou quando o seu CV é substituído. As notas não fazem parte da pontuação do candidato."
             ) : (
-              "Off. No CV is sent anywhere. Analyses made earlier are kept, but hidden."
+              "Desativada. Nenhum CV é enviado para lado nenhum. As análises feitas anteriormente são mantidas, mas ocultas."
             )}
           </p>
 
           {!isSuperAdmin && !isPending && !isError && configured && (
             <p className="mt-2 text-xs text-slate-500 dark:text-neutral-400">
-              Only a super admin can change this.
+              Apenas um super administrador pode alterar isto.
             </p>
           )}
         </div>
         <Switch
-          aria-label="AI CV analysis"
+          aria-label="Análise de CV por IA"
           aria-describedby="ai-cv-analysis-note"
           checked={on}
           disabled={isPending || isError || !configured || !isSuperAdmin || update.isPending}

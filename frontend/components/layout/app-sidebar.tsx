@@ -10,6 +10,7 @@ import {
   Quiz03Icon,
   TelegramIcon,
   CoPresentIcon,
+  Calendar03Icon,
 } from "@hugeicons/core-free-icons";
 
 import { usePathname } from "next/navigation";
@@ -20,63 +21,68 @@ import { useRole } from "@/hooks/use-role";
 
 const navMainData = [
   {
-    title: "Overview",
+    title: "Visão geral",
     url: "/",
     icon: Home01Icon,
   },
   {
-    title: "Manage Jobs",
+    title: "Vagas",
     url: "/jobs",
     icon: BriefcaseBusinessIcon,
   },
   {
-    title: "Candidates",
+    title: "Candidatos",
     url: "/candidates",
     icon: UsersRoundIcon,
   },
   {
-    title: "Interviews",
+    title: "Entrevistas",
     url: "/interviews",
     icon: CoPresentIcon,
   },
   {
-    title: "Assessments",
+    title: "Testes presenciais",
+    url: "/tests",
+    icon: Calendar03Icon,
+  },
+  {
+    title: "Avaliações",
     url: "/assessments",
     icon: Quiz03Icon,
   },
   {
-    title: "Manage Offers",
+    title: "Propostas",
     url: "/offers",
     icon: TelegramIcon,
   },
   {
-    title: "Templates",
+    title: "Modelos",
     url: "/templates",
     icon: Layout03Icon,
   },
   {
-    title: "Settings",
+    title: "Definições",
     url: "/settings",
     icon: Settings02Icon,
     items: [
       {
-        title: "General",
+        title: "Geral",
         url: "/settings/general",
       },
       {
-        title: "Profile",
+        title: "Perfil",
         url: "/settings/profile",
       },
       {
-        title: "Careers Page",
+        title: "Página de carreiras",
         url: "/settings/careers-page",
       },
       {
-        title: "User Management",
+        title: "Gestão de utilizadores",
         url: "/settings/user-management",
       },
       {
-        title: "Integrations",
+        title: "Integrações",
         url: "/settings/integrations",
       },
     ],

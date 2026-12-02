@@ -59,7 +59,7 @@ export function jobMetadata(job: Job, company: CompanyInfo | null): Metadata {
 }
 
 export function careersMetadata(company: CompanyInfo | null): Metadata {
-  const title = company ? `Careers at ${company.name}` : "Careers";
+  const title = company ? `Carreiras na ${company.name}` : "Carreiras";
   const description = company?.description
     ? summarize(company.description)
     : `Open roles${company ? ` at ${company.name}` : ""}.`;

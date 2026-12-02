@@ -1,3 +1,5 @@
+import { extractCvTextWithTimeout } from "../candidate/cv-text/extract-with-timeout";
+import { autofillFromCvText, type CvAutofill } from "../candidate/cv-autofill";
 import { Request, Response } from "express";
 import { r2Service } from "../../shared/services/r2.service";
 import { resumeUploadService } from "./resume-upload.service";
@@ -62,8 +64,21 @@ export const uploadPublicResume = async (req: Request, res: Response) => {
       throw error;
     });
 
+    // Procenter: read the CV now, so the form can fill itself in. Never blocks the upload.
+    let cvRead: "ok" | "empty" | "failed" = "failed";
+    let autofill: CvAutofill | null = null;
+    try {
+      const cv = await extractCvTextWithTimeout(req.file.buffer, 15_000);
+      if (cv.status === "done" && cv.text) { autofill = autofillFromCvText(cv.text); cvRead = "ok"; }
+      else cvRead = "empty";
+    } catch (error) {
+      logger.warn(`CV autofill failed for upload ${uploadId}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
     res.status(200).json({
       data: {
+        cvRead,
+        autofill,
         uploadId,
         filename: req.file.originalname,
         mimetype: req.file.mimetype,

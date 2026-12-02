@@ -33,9 +33,9 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
   const copy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
+      toast.success("Link copiado");
     } catch {
-      toast.error("Could not copy. Select the link and copy it by hand.");
+      toast.error("Não foi possível copiar. Selecione o link e copie-o manualmente.");
     }
   };
 
@@ -44,7 +44,7 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
       { candidateId, assignmentId: Number(assignmentId) },
       {
         onSuccess: ({ data }) => setPreview(data),
-        onError: (error) => toast.error(error.message || "Could not build the email preview"),
+        onError: (error) => toast.error(error.message || "Não foi possível criar a pré-visualização do email"),
       },
     );
 
@@ -54,13 +54,13 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
       {
         onSuccess: ({ data: result }) => {
           if (result.status === "emailed") {
-            toast.success("Assignment sent. The candidate has the link by email.");
+            toast.success("Trabalho enviado. O candidato recebeu o link por email.");
             return onDone();
           }
-          if (email) toast.message("They already have this assignment");
+          if (email) toast.message("Este candidato já tem este trabalho");
           setLink(result.url);
         },
-        onError: (error) => toast.error(error.message || "Failed to send the assignment"),
+        onError: (error) => toast.error(error.message || "Não foi possível enviar o trabalho"),
       },
     );
 
@@ -73,31 +73,31 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
     return (
       <>
         <DialogHeader>
-          <DialogTitle className={titleCls}>Check the email</DialogTitle>
+          <DialogTitle className={titleCls}>Verifique o email</DialogTitle>
           <DialogDescription className={descriptionCls}>
-            This is what the candidate will get. Nothing is sent until you confirm, and their private link is made then.
+            Isto é o que o candidato vai receber. Nada é enviado até confirmar, e o link privado é criado nesse momento.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">
           <div className="space-y-1 text-sm text-slate-600 dark:text-neutral-400">
             <p>
-              To: <span className="font-medium text-slate-900 dark:text-neutral-100">{preview.to}</span>
+              Para: <span className="font-medium text-slate-900 dark:text-neutral-100">{preview.to}</span>
             </p>
             <p>
-              Subject: <span className="font-medium text-slate-900 dark:text-neutral-100">{preview.subject}</span>
+              Assunto: <span className="font-medium text-slate-900 dark:text-neutral-100">{preview.subject}</span>
             </p>
           </div>
-          <SandboxedHtmlPreview html={preview.html} title="Assignment email preview" className="h-72" />
+          <SandboxedHtmlPreview html={preview.html} title="Pré-visualização do email do trabalho" className="h-72" />
         </div>
 
         <div className="flex justify-end gap-2">
           <Button variant="cancel" className={secondaryCls} disabled={send.isPending} onClick={() => setPreview(null)}>
-            Back
+            Voltar
           </Button>
           <Button onClick={() => give(true)} disabled={send.isPending} className={primaryCls}>
             {send.isPending && <Spinner className="size-3.5" />}
-            {send.isPending ? "Sending" : "Confirm and send"}
+            {send.isPending ? "A enviar" : "Confirmar e enviar"}
           </Button>
         </div>
       </>
@@ -107,17 +107,17 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
   return (
     <>
       <DialogHeader>
-        <DialogTitle className={titleCls}>Send an assignment</DialogTitle>
+        <DialogTitle className={titleCls}>Enviar um trabalho</DialogTitle>
         <DialogDescription className={descriptionCls}>
-          Email this candidate a private link to a take-home assignment, or get the link and send it yourself.
+          Envie a este candidato, por email, um link privado para um trabalho para casa, ou obtenha o link e envie-o você mesmo.
         </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-4">
         <FormField
-          label="Assignment"
+          label="Trabalho"
           htmlFor="send-assignment"
-          hint={picked ? `They get ${picked.dueDays} ${picked.dueDays === 1 ? "day" : "days"} to hand in.` : undefined}
+          hint={picked ? `Tem ${picked.dueDays} ${picked.dueDays === 1 ? "dia" : "dias"} para entregar.` : undefined}
         >
           <Select
             items={items}
@@ -128,7 +128,7 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
             }}
           >
             <SelectTrigger id="send-assignment" className={selectTriggerCls}>
-              <SelectValue placeholder={items.length === 0 ? "No assignments yet" : "Choose an assignment"} />
+              <SelectValue placeholder={items.length === 0 ? "Ainda não há trabalhos" : "Escolha um trabalho"} />
             </SelectTrigger>
             <SelectContent>
               {items.map((a) => (
@@ -141,7 +141,7 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
         </FormField>
 
         {link && (
-          <FormField label="Private link" htmlFor="send-assignment-link" hint="Send this to the candidate yourself.">
+          <FormField label="Link privado" htmlFor="send-assignment-link" hint="Envie este link ao candidato.">
             <div className="flex gap-2">
               <Input
                 id="send-assignment-link"
@@ -152,7 +152,7 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
               />
               <Button type="button" variant="cancel" className="h-10 gap-1.5 px-3 text-sm" onClick={() => copy(link)}>
                 <HugeiconsIcon icon={Copy01Icon} className="size-4" />
-                Copy
+                Copiar
               </Button>
             </div>
           </FormField>
@@ -161,7 +161,7 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
 
       <div className="flex justify-end gap-2">
         <Button variant="cancel" className={secondaryCls} onClick={onDone}>
-          Cancel
+          Cancelar
         </Button>
         <Button
           variant="cancel"
@@ -169,11 +169,11 @@ function SendForm({ candidateId, onDone }: { candidateId: number; onDone: () => 
           disabled={!assignmentId || send.isPending}
           className={secondaryCls}
         >
-          Get link only
+          Obter apenas o link
         </Button>
         <Button onClick={showPreview} disabled={!assignmentId || previewMail.isPending} className={primaryCls}>
           {previewMail.isPending && <Spinner className="size-3.5" />}
-          Send by email
+          Enviar por email
         </Button>
       </div>
     </>

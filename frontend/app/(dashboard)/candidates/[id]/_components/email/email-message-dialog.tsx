@@ -69,7 +69,7 @@ export function EmailMessageDialog({
             onClick={() => onOpenChange(false)}
             className="h-9 px-4 text-sm"
           >
-            Close
+            Fechar
           </Button>
         </DialogFooter>
       </DialogContent>

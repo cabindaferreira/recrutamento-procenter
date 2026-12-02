@@ -9,11 +9,11 @@ export interface QuestionTypeInfo {
 }
 
 export const QUESTION_TYPES: QuestionTypeInfo[] = [
-  { type: "single", label: "Single choice", hint: "Pick one answer" },
-  { type: "multiple", label: "Multiple choice", hint: "Pick all that apply" },
-  { type: "true_false", label: "True or false", hint: "Pick True or False" },
-  { type: "short", label: "Short answer", hint: "A line of text" },
-  { type: "long", label: "Long answer", hint: "A paragraph or more" },
+  { type: "single", label: "Escolha única", hint: "Escolha uma resposta" },
+  { type: "multiple", label: "Escolha múltipla", hint: "Escolha todas as aplicáveis" },
+  { type: "true_false", label: "Verdadeiro ou falso", hint: "Escolha Verdadeiro ou Falso" },
+  { type: "short", label: "Resposta curta", hint: "Uma linha de texto" },
+  { type: "long", label: "Resposta longa", hint: "Um parágrafo ou mais" },
 ];
 
 export const questionTypeLabel = (type: QuestionType) =>

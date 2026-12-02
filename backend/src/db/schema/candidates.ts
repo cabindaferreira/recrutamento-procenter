@@ -70,6 +70,16 @@ export const candidates = pgTable(
     // An assessment link ran out unused. It counts as 0 and is flagged, so skipping the test cannot help.
     assessmentExpired: boolean("assessment_expired").notNull().default(false),
 
+    // Procenter: marks shared by the hiring team. First time someone opened the application, and who.
+    viewedAt: timestamp("viewed_at"),
+    viewedBy: integer("viewed_by").references(() => users.id, { onDelete: "set null" }),
+    // Pinned candidates are listed first; null means not pinned.
+    pinnedAt: timestamp("pinned_at"),
+    favorite: boolean("favorite").notNull().default(false),
+    // Procenter: marked by the team as already interviewed (manual), and who marked it.
+    interviewedAt: timestamp("interviewed_at"),
+    interviewedBy: integer("interviewed_by").references(() => users.id, { onDelete: "set null" }),
+
     appliedAt: timestamp("applied_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

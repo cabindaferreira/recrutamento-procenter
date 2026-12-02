@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { ThemeSwitch } from "@/components/theme/theme-switch";
+import "../procenter.css";
+import { ForceLight } from "./force-light";
 
 export function AuthShell({
   title,
@@ -11,23 +11,28 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-svh items-center justify-center bg-muted/40 p-4 sm:p-6 dark:bg-background">
-      <ThemeSwitch className="absolute right-4 top-4 sm:right-6 sm:top-6" />
+    <div className="pc-auth relative flex min-h-svh items-center justify-center p-4 sm:p-6">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
+      />
+      <ForceLight />
 
       <div className="w-full max-w-[400px]">
-        <div className="mb-8 flex items-center justify-center gap-3 text-4xl font-semibold tracking-tight text-foreground">
-          <Image
-            src="/assets/openats-logo.png"
-            alt=""
-            width={52}
-            height={52}
-            className="size-[52px] object-contain dark:brightness-0 dark:invert"
-            priority
+        <div className="mb-8 flex items-center justify-center gap-3 text-3xl font-semibold tracking-tight pc-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/procenter/favicon.png"
+            alt="Procenter"
+            width={64}
+            height={64}
+            className="size-16 object-contain"
           />
-          OpenATS
         </div>
 
-        <div className="rounded-xl border border-slate-300 bg-card p-6 shadow-none sm:p-8 dark:border-neutral-700">
+        <div className="rounded-xl border bg-card p-6 sm:p-8">
           <div className="mb-6 flex flex-col gap-1.5">
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
               {title}
@@ -40,6 +45,12 @@ export function AuthShell({
           </div>
           {children}
         </div>
+
+        <footer className="pc-footer">
+          <a href="https://procenter.co.ao">Procenter</a>
+          <span aria-hidden> · </span>
+          <a href="https://procenter.co.ao">Voltar ao site</a>
+        </footer>
       </div>
     </div>
   );

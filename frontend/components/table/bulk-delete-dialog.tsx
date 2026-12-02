@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 type BulkDeleteDialogProps = {
   isOpen: boolean;
   label: string;
+  /** Plural form of `label`; defaults to `${label}s`. */
+  labelPlural?: string;
   count: number;
   isPending?: boolean;
   isAllMatching?: boolean;
@@ -22,6 +24,7 @@ type BulkDeleteDialogProps = {
 export function BulkDeleteDialog({
   isOpen,
   label,
+  labelPlural,
   count,
   isPending,
   isAllMatching,
@@ -38,19 +41,19 @@ export function BulkDeleteDialog({
     if (!isOpen) setTyped("");
   }
 
-  const pluralLabel = count === 1 ? label : `${label}s`;
+  const pluralLabel = count === 1 ? label : (labelPlural ?? `${label}s`);
   const subject = isAllMatching
-    ? `all ${count} matching ${pluralLabel}`
-    : `${count} selected ${pluralLabel}`;
+    ? `${count} ${pluralLabel} correspondentes ao filtro`
+    : `${count} ${pluralLabel}`;
 
   return (
     <ConfirmDeleteDialog
       open={isOpen}
-      title={`Delete ${subject}?`}
+      title={`Eliminar ${subject}?`}
       description={
         <>
-          <ConfirmDeleteName>{subject}</ConfirmDeleteName> will be permanently
-          deleted. This cannot be undone.
+          Vai eliminar <ConfirmDeleteName>{subject}</ConfirmDeleteName>. Esta ação
+          é permanente e não pode ser anulada.
         </>
       }
       isPending={isPending}
@@ -65,7 +68,7 @@ export function BulkDeleteDialog({
             htmlFor="bulk-delete-count"
             className="text-sm text-slate-600 dark:text-neutral-400"
           >
-            Type <ConfirmDeleteName>{count}</ConfirmDeleteName> to confirm
+            Escreva <ConfirmDeleteName>{count}</ConfirmDeleteName> para confirmar
           </label>
           <Input
             id="bulk-delete-count"

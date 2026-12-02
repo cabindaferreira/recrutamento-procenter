@@ -36,8 +36,17 @@ export function fmtSalary(offer: Offer): string {
   return `${offer.currency ?? ""} ${Number(offer.salary).toLocaleString()}`.trim();
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  draft: "Rascunho",
+  sent: "Enviada",
+  viewed: "Visualizada",
+  accepted: "Aceite",
+  declined: "Recusada",
+  expired: "Expirada",
+};
+
 export function capitalizeStatus(status: string): string {
-  return status.charAt(0).toUpperCase() + status.slice(1);
+  return STATUS_LABELS[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 export type { OfferWithRelations } from "@/types";

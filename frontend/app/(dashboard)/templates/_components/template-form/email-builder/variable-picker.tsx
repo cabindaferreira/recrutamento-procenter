@@ -38,19 +38,19 @@ export function VariablePicker({ onSelect, disabled, target }: VariablePickerPro
             type="button"
             variant="ghost"
             disabled={disabled}
-            aria-label={`Insert a variable into the ${target}`}
+            aria-label={`Inserir uma variável no ${target}`}
             className="h-8 shrink-0 cursor-pointer gap-1.5 px-2.5 text-[13px] font-medium text-slate-600 dark:text-neutral-300"
           />
         }
       >
         <HugeiconsIcon icon={BracesIcon} className="size-4" strokeWidth={1.75} />
-        Variable
+        Variável
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="end">
         <Command>
-          <CommandInput placeholder="Search variables..." />
+          <CommandInput placeholder="Pesquisar variáveis..." />
           <CommandList>
-            <CommandEmpty>No variables found.</CommandEmpty>
+            <CommandEmpty>Nenhuma variável encontrada.</CommandEmpty>
             {groups.map((group) => (
               <CommandGroup key={group.heading} heading={group.heading}>
                 {group.vars.map((v) => (

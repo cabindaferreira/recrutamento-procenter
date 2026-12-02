@@ -52,7 +52,7 @@ export function SidebarUserMenu({
   const displayName =
     [me?.firstName, me?.lastName].filter(Boolean).join(" ") ||
     me?.email ||
-    "User";
+    "Utilizador";
   const email = me?.email ?? "";
   const avatarSrc = me?.avatarUrl ?? undefined;
   const initials = initialsOf(me?.firstName, me?.lastName, displayName);
@@ -60,7 +60,7 @@ export function SidebarUserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Account menu"
+        aria-label="Menu da conta"
         className={cn(
           "inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg text-left outline-none transition-colors",
           variant === "header"
@@ -123,7 +123,7 @@ export function SidebarUserMenu({
             </Avatar>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold leading-snug text-popover-foreground">
-                {isLoading ? "Loading…" : displayName}
+                {isLoading ? "A carregar…" : displayName}
               </p>
               {email ? (
                 <p className="mt-0.5 truncate text-xs font-normal leading-5 text-muted-foreground">
@@ -138,7 +138,7 @@ export function SidebarUserMenu({
           className="flex min-h-10 items-center justify-between gap-2 border-b border-border px-3 py-2.5"
           onPointerDown={(e) => e.preventDefault()}
         >
-          <span className="text-sm text-popover-foreground">Theme</span>
+          <span className="text-sm text-popover-foreground">Tema</span>
           <ThemeSwitch />
         </div>
 
@@ -148,7 +148,7 @@ export function SidebarUserMenu({
             className="min-h-10 cursor-pointer justify-between gap-3 rounded-md px-2 py-2"
             onClick={() => setConfirmLogoutOpen(true)}
           >
-            <span>Log out</span>
+            <span>Terminar sessão</span>
             <HugeiconsIcon
               icon={Logout01Icon}
               className="size-4 opacity-80"
@@ -161,13 +161,13 @@ export function SidebarUserMenu({
       <AlertDialog open={confirmLogoutOpen} onOpenChange={setConfirmLogoutOpen}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Log out?</AlertDialogTitle>
+            <AlertDialogTitle>Terminar sessão?</AlertDialogTitle>
             <AlertDialogDescription>
-              You will be signed out of your current session.
+              A sua sessão atual será terminada.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -178,7 +178,7 @@ export function SidebarUserMenu({
                 });
               }}
             >
-              Log out
+              Terminar sessão
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

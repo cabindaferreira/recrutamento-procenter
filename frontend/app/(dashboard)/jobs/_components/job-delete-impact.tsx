@@ -9,14 +9,14 @@ const plural = (count: number, word: string) =>
 export function JobDeleteImpact({ ids, enabled }: { ids: number[]; enabled: boolean }) {
   const { data, isPending, isError } = useJobDeleteSummary(ids, enabled);
 
-  let text = "All of their candidates, CVs and offers will be deleted too.";
-  if (!isError && isPending) text = "Counting what will be deleted with it…";
+  let text = "Todos os seus candidatos, CVs e propostas também serão eliminados.";
+  if (!isError && isPending) text = "A contar o que será eliminado com ela…";
   if (data) {
     const { candidates, offers } = data.data;
     text =
       candidates === 0 && offers === 0
-        ? "No candidates or offers will be deleted with it."
-        : `This also deletes ${plural(candidates, "candidate")}, with their CVs and history, and ${plural(offers, "offer")}.`;
+        ? "Nenhum candidato ou proposta será eliminado com ela."
+        : `Isto também elimina ${plural(candidates, "candidato")}, com os seus CVs e histórico, e ${plural(offers, "proposta")}.`;
   }
 
   return (

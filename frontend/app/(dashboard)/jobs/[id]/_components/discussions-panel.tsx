@@ -42,9 +42,9 @@ const COMPOSER_MAX_PX = 160;
 function dayLabel(date: Date, now: Date): string {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((start(now) - start(date)) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return date.toLocaleDateString("en-US", {
+  if (days === 0) return "Hoje";
+  if (days === 1) return "Ontem";
+  return date.toLocaleDateString("pt-PT", {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -52,7 +52,7 @@ function dayLabel(date: Date, now: Date): string {
   });
 }
 
-const clockTime = (date: Date) => date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const clockTime = (date: Date) => date.toLocaleTimeString("pt-PT", { hour: "numeric", minute: "2-digit" });
 
 function initialsFromName(name: string | null): string {
   const [first, ...rest] = (name ?? "").trim().split(/\s+/);
@@ -156,15 +156,15 @@ export function DiscussionsPanelView({
       />
 
       <aside
-        aria-label="Team discussion"
+        aria-label="Discussão da equipa"
         style={{ "--panel-width": `${notesPanelWidth}px` } as CSSProperties}
         className="fixed inset-y-0 right-0 top-(--header-height) z-40 flex w-full max-w-md flex-col border-l border-slate-300 bg-white sm:w-[28rem] lg:relative lg:inset-auto lg:z-auto lg:w-(--panel-width) lg:max-w-none lg:shrink-0 dark:border-neutral-700 dark:bg-neutral-950"
       >
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Drag to resize the discussion"
-          title="Drag to resize"
+          aria-label="Arraste para redimensionar a discussão"
+          title="Arraste para redimensionar"
           onMouseDown={(e) => {
             e.preventDefault();
             setIsResizingNotes(true);
@@ -175,17 +175,17 @@ export function DiscussionsPanelView({
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-300 px-4 dark:border-neutral-700">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold leading-tight text-slate-900 dark:text-neutral-100">
-              Team discussion
+              Discussão da equipa
             </h2>
             <p className="truncate text-xs text-slate-600 dark:text-neutral-400">
-              Only this job&apos;s hiring team can see it
+              Apenas a equipa de contratação desta vaga a pode ver
             </p>
           </div>
           <Button
             type="button"
             variant="ghost"
-            aria-label="Close the discussion"
-            title="Close"
+            aria-label="Fechar a discussão"
+            title="Fechar"
             onClick={() => setIsNotesOpen(false)}
             className="size-9 shrink-0 cursor-pointer rounded-md p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
@@ -205,13 +205,13 @@ export function DiscussionsPanelView({
         >
           {historyError ? (
             <p className="px-6 py-12 text-center text-sm text-slate-600 dark:text-neutral-400">
-              You are not on this job&apos;s hiring team, so you cannot see its discussion. Ask a member to add you.
+              Não pertence à equipa de contratação desta vaga, por isso não pode ver a sua discussão. Peça a um membro para o adicionar.
             </p>
           ) : rows.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <p className="text-sm font-medium text-slate-900 dark:text-neutral-100">No messages yet</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-neutral-100">Ainda não há mensagens</p>
               <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">
-                Share notes about this job with the rest of the hiring team.
+                Partilhe notas sobre esta vaga com o resto da equipa de contratação.
               </p>
             </div>
           ) : (
@@ -243,7 +243,7 @@ export function DiscussionsPanelView({
               const time = (
                 <time
                   dateTime={message.sentAt}
-                  title={`${sent.toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })} (${timeAgo(message.sentAt)})`}
+                  title={`${sent.toLocaleString("pt-PT", { dateStyle: "full", timeStyle: "short" })} (${timeAgo(message.sentAt)})`}
                   className="shrink-0 text-xs tabular-nums text-slate-500 dark:text-neutral-400"
                 >
                   {clockTime(sent)}
@@ -276,7 +276,7 @@ export function DiscussionsPanelView({
                     {startsGroup && (
                       <p className="flex items-baseline gap-2">
                         <span className="truncate text-sm font-semibold leading-5 text-slate-900 dark:text-neutral-100">
-                          {mine ? "You" : (message.senderName ?? "Someone")}
+                          {mine ? "Você" : (message.senderName ?? "Alguém")}
                         </span>
                         {time}
                       </p>
@@ -308,7 +308,7 @@ export function DiscussionsPanelView({
                             disabled={!editingNoteText.trim()}
                             className="h-8 cursor-pointer border-none bg-theme px-3 text-sm font-semibold text-white hover:bg-theme-hover disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            Save
+                            Guardar
                           </Button>
                           <Button
                             type="button"
@@ -319,9 +319,9 @@ export function DiscussionsPanelView({
                             }}
                             className="h-8 cursor-pointer px-3 text-sm"
                           >
-                            Cancel
+                            Cancelar
                           </Button>
-                          <span className="text-xs text-slate-500 dark:text-neutral-400">Enter to save, Esc to cancel</span>
+                          <span className="text-xs text-slate-500 dark:text-neutral-400">Enter para guardar, Esc para cancelar</span>
                         </div>
                       </div>
                     ) : (
@@ -335,8 +335,8 @@ export function DiscussionsPanelView({
                           <span className="invisible flex shrink-0 items-center gap-0.5 group-hover:visible group-focus-within:visible">
                             <button
                               type="button"
-                              title="Edit"
-                              aria-label="Edit message"
+                              title="Editar"
+                              aria-label="Editar mensagem"
                               onClick={() => {
                                 setEditingNoteId(message.id);
                                 setEditingNoteText(message.message ?? "");
@@ -347,8 +347,8 @@ export function DiscussionsPanelView({
                             </button>
                             <button
                               type="button"
-                              title="Delete"
-                              aria-label="Delete message"
+                              title="Eliminar"
+                              aria-label="Eliminar mensagem"
                               onClick={() =>
                                 setNoteDeleteTarget({
                                   id: message.id,
@@ -395,22 +395,22 @@ export function DiscussionsPanelView({
                   }
                 }}
                 rows={1}
-                aria-label="Message the hiring team"
-                placeholder="Message the hiring team"
+                aria-label="Enviar mensagem à equipa de contratação"
+                placeholder="Enviar mensagem à equipa de contratação"
                 className="max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-slate-900 outline-none placeholder:text-slate-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
               />
               <Button
                 type="submit"
                 disabled={!noteText.trim() || !me}
-                aria-label="Send"
-                title="Send"
+                aria-label="Enviar"
+                title="Enviar"
                 className="size-8 shrink-0 cursor-pointer rounded-md border-none bg-theme p-0 text-white hover:bg-theme-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <HugeiconsIcon icon={SentIcon} className="size-4" strokeWidth={2} />
               </Button>
             </div>
             <p className="mt-1.5 px-1 text-xs text-slate-500 dark:text-neutral-400">
-              Enter to send, Shift + Enter for a new line
+              Enter para enviar, Shift + Enter para uma nova linha
             </p>
           </form>
         )}
@@ -493,8 +493,8 @@ export function DiscussionsPanel({ jobId, onClose }: { jobId: number; onClose: (
 
       <ConfirmDeleteDialog
         open={noteDeleteTarget !== null}
-        title="Delete this note?"
-        description="This note will be permanently deleted. This cannot be undone."
+        title="Eliminar esta nota?"
+        description="Esta nota será eliminada permanentemente. Esta ação não pode ser anulada."
         onClose={() => setNoteDeleteTarget(null)}
         onConfirm={() => {
           if (!me || !noteDeleteTarget) return;

@@ -20,6 +20,9 @@ const upsertCompanySchema = z.object({
     .optional(),
 });
 
+export const APPLICATION_FORM_STYLES = ["classic", "cards", "steps", "conversation", "sidebar"] as const;
+const formStyleSchema = z.object({ style: z.enum(APPLICATION_FORM_STYLES) });
+
 const createDepartmentSchema = z.object({
   name: z
     .string()
@@ -56,12 +59,34 @@ export const getPublicCompany = async (_req: Request, res: Response) => {
             logoUrl: result.logoUrl,
             description: result.description,
             website: result.website,
+            applicationFormStyle: result.applicationFormStyle ?? "classic",
           }
         : null,
     });
   } catch (error) {
     logger.error(`Failed to fetch public company: ${getErrorMessage(error)}`);
     res.status(500).json({ error: "Failed to fetch company" });
+  }
+};
+
+/** Procenter: choose which application-form look the careers pages use */
+export const setApplicationFormStyle = async (req: Request, res: Response) => {
+  const parsed = formStyleSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Modelo de formulário inválido" });
+    return;
+  }
+  try {
+    const result = await companyService.setApplicationFormStyle(parsed.data.style);
+    if (!result) {
+      res.status(400).json({ error: "Configure primeiro os dados da empresa" });
+      return;
+    }
+    logger.info(`Application form style set to "${parsed.data.style}" by user ${req.user?.id}`);
+    res.status(200).json({ data: { applicationFormStyle: result.applicationFormStyle } });
+  } catch (error) {
+    logger.error(`Failed to set application form style - user ${req.user?.id}: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Failed to save application form style" });
   }
 };
 

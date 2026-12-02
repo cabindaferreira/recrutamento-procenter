@@ -8,26 +8,26 @@ export const DEFAULT_WEIGHTS: Weights = { questions: 30, assessment: 30, rating:
 export const SCORING_TEMPLATES: { id: string; label: string; description: string; weights: Weights }[] = [
   {
     id: "balanced",
-    label: "Balanced",
-    description: "A bit of everything. The default.",
+    label: "Equilibrado",
+    description: "Um pouco de tudo. A predefinição.",
     weights: DEFAULT_WEIGHTS,
   },
   {
     id: "skills",
-    label: "Skills first",
-    description: "Lean on the test and the application answers.",
+    label: "Competências primeiro",
+    description: "Apoia-se no teste e nas respostas de candidatura.",
     weights: { questions: 25, assessment: 45, rating: 5, interview: 25 },
   },
   {
     id: "interview",
-    label: "Interview led",
-    description: "The interviewers have the most say.",
+    label: "Orientado pela entrevista",
+    description: "Os entrevistadores têm a maior influência.",
     weights: { questions: 15, assessment: 15, rating: 10, interview: 60 },
   },
   {
     id: "screening",
-    label: "Screening only",
-    description: "No test or interview, just answers and ratings.",
+    label: "Apenas triagem",
+    description: "Sem teste ou entrevista, apenas respostas e classificações.",
     weights: { questions: 60, assessment: 0, rating: 40, interview: 0 },
   },
 ];
@@ -62,7 +62,7 @@ export const toWeightsPayload = (w: Weights) => ({
 
 export const MAX_CRITERIA = 10;
 export const CRITERION_MAX = 100;
-export const SUGGESTED_CRITERIA = ["Technical skill", "Communication", "Problem solving"];
+export const SUGGESTED_CRITERIA = ["Competência técnica", "Comunicação", "Resolução de problemas"];
 
 export interface CriterionDraft {
   /** Set for saved criteria so scores are kept */
@@ -75,10 +75,10 @@ export function validateCriteria(list: CriterionDraft[]): { byIndex: Record<numb
   const seen = new Set<string>();
   list.forEach((c, i) => {
     const name = c.name.trim();
-    if (!name) byIndex[i] = "Give this criterion a name.";
-    else if (name.length > CRITERION_MAX) byIndex[i] = `Keep it under ${CRITERION_MAX} characters.`;
-    else if (seen.has(name.toLowerCase())) byIndex[i] = "This criterion is listed twice.";
+    if (!name) byIndex[i] = "Dê um nome a este critério.";
+    else if (name.length > CRITERION_MAX) byIndex[i] = `Mantenha-o com menos de ${CRITERION_MAX} caracteres.`;
+    else if (seen.has(name.toLowerCase())) byIndex[i] = "Este critério está listado duas vezes.";
     else seen.add(name.toLowerCase());
   });
-  return { byIndex, ...(list.length > MAX_CRITERIA && { list: `At most ${MAX_CRITERIA} criteria.` }) };
+  return { byIndex, ...(list.length > MAX_CRITERIA && { list: `No máximo ${MAX_CRITERIA} critérios.` }) };
 }

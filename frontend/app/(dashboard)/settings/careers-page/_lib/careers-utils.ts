@@ -6,19 +6,19 @@ export type OriginResult = { ok: true; origin: string } | { ok: false; error: st
 /** Normalize to what the browser sends as Origin */
 export function normalizeOrigin(input: string): OriginResult {
   const value = input.trim();
-  if (!value) return { ok: false, error: "Enter the website address." };
+  if (!value) return { ok: false, error: "Introduza o endereço do website." };
 
   let url: URL;
   try {
     url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`);
   } catch {
-    return { ok: false, error: "That is not a valid address. Try https://jobs.example.com." };
+    return { ok: false, error: "Esse endereço não é válido. Experimente https://jobs.example.com." };
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    return { ok: false, error: "The address must start with https:// or http://." };
+    return { ok: false, error: "O endereço tem de começar por https:// ou http://." };
   }
   if (!url.hostname.includes(".") && url.hostname !== "localhost") {
-    return { ok: false, error: "That is not a valid address. Try https://jobs.example.com." };
+    return { ok: false, error: "Esse endereço não é válido. Experimente https://jobs.example.com." };
   }
   return { ok: true, origin: url.origin };
 }

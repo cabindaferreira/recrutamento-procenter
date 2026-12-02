@@ -1,3 +1,4 @@
+import testBookingRoutes from "../modules/test-booking/test-booking.routes";
 import { Router } from "express";
 import companyRoutes from "../modules/company/company.routes";
 import jobRoutes from "../modules/job/job.routes";
@@ -38,5 +39,6 @@ router.use("/", rejectionRoutes);
 router.use("/", candidateEmailRoutes);
 router.use("/integrations", integrationRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/test-bookings", testBookingRoutes);
 
 export default router;

@@ -28,9 +28,9 @@ export interface BuiltEmail {
   html: string;
 }
 
-const typeLabel = (eventType: string) => (eventType === "onsite" ? "On-site" : "Virtual");
+const typeLabel = (eventType: string) => (eventType === "onsite" ? "Presencial" : "Videochamada");
 
-const hello = (name: string) => emailParagraph(`Hello ${escapeHtml(name)},`);
+const hello = (name: string) => emailParagraph(`Olá, ${escapeHtml(name)},`);
 
 /** What every builder takes besides its own details. */
 interface Common {
@@ -66,12 +66,30 @@ function compose(
 const link = (url: string) =>
   `<a href="${escapeHtml(url)}" style="color:#145962;word-break:break-all">${escapeHtml(url)}</a>`;
 
-export function applicationReceivedEmail(input: Common & { candidateName: string; jobTitle: string }): BuiltEmail {
+export function applicationReceivedEmail(
+  input: Common & { candidateName: string; jobTitle: string; test?: { when: string; location: string } },
+): BuiltEmail {
   return compose(
     "application_received",
     input,
     { candidate_name: input.candidateName, job_title: input.jobTitle },
-    { heading: "We received your application", subtitle: input.jobTitle },
+    {
+      heading: "Candidatura submetida com sucesso 🎉",
+      subtitle: input.jobTitle,
+      // Procenter: the in-person test booked on the form
+      ...(input.test
+        ? {
+            after: [
+              emailDetails([
+                emailDetailRow("Teste presencial", escapeHtml(input.test.when)),
+                emailDetailRow("Local", escapeHtml(input.test.location)),
+                emailDetailRow("Levar", "Bilhete de Identidade e chegar 10 minutos antes"),
+              ]),
+              `<p style="font-size:13px;color:#555;margin:12px 0 0">As informações da sua candidatura, incluindo as preenchidas a partir do CV, serão verificadas neste teste.</p>`,
+            ],
+          }
+        : {}),
+    },
   );
 }
 
@@ -173,7 +191,7 @@ export function interviewSlotsEmail(
   const content = input.bodyText
     ? {
         subject: wording.subject,
-        bodyHtml: `<p>Hello {{candidate_name}},</p><p>${escapeHtml(input.bodyText).replace(/\n/g, "<br>")}</p>`,
+        bodyHtml: `<p>Olá, {{candidate_name}},</p><p>${escapeHtml(input.bodyText).replace(/\n/g, "<br>")}</p>`,
       }
     : wording;
 
@@ -186,12 +204,12 @@ export function interviewSlotsEmail(
       subtitle: input.jobTitle,
       after: [
         emailDetails([
-          emailDetailRow("Position", escapeHtml(input.jobTitle)),
-          emailDetailRow("Interview type", typeLabel(input.eventType)),
-          ...(input.meetingUrl ? [emailDetailRow("Meeting link", link(input.meetingUrl))] : []),
-          ...(input.location ? [emailDetailRow("Location", escapeHtml(input.location))] : []),
+          emailDetailRow("Vaga", escapeHtml(input.jobTitle)),
+          emailDetailRow("Tipo de entrevista", typeLabel(input.eventType)),
+          ...(input.meetingUrl ? [emailDetailRow("Link da chamada", link(input.meetingUrl))] : []),
+          ...(input.location ? [emailDetailRow("Local", escapeHtml(input.location))] : []),
         ]),
-        emailButton(input.publicUrl, "Choose a time"),
+        emailButton(input.publicUrl, "Escolher o horário"),
         emailLinkFallback(input.publicUrl),
       ],
     },
@@ -214,18 +232,18 @@ export function interviewConfirmedEmail(
     input,
     { candidate_name: input.candidateName, event_name: input.eventName },
     {
-      heading: "Your interview is confirmed",
+      heading: "A sua entrevista está confirmada",
       subtitle: `${formatEmailDate(input.scheduledAt, input.timeZone)} · ${formatEmailTime(input.scheduledAt, input.timeZone)}`,
       after: [
         emailDetails([
-          emailDetailRow("Date", formatEmailDate(input.scheduledAt, input.timeZone)),
-          emailDetailRow("Time", formatEmailTime(input.scheduledAt, input.timeZone)),
-          emailDetailRow("Duration", `${input.durationMinutes} minutes`),
-          emailDetailRow("Interview type", typeLabel(input.eventType)),
-          ...(input.location ? [emailDetailRow("Location", escapeHtml(input.location))] : []),
+          emailDetailRow("Data", formatEmailDate(input.scheduledAt, input.timeZone)),
+          emailDetailRow("Hora", formatEmailTime(input.scheduledAt, input.timeZone)),
+          emailDetailRow("Duração", `${input.durationMinutes} minutos`),
+          emailDetailRow("Tipo de entrevista", typeLabel(input.eventType)),
+          ...(input.location ? [emailDetailRow("Local", escapeHtml(input.location))] : []),
         ]),
         ...(input.meetingUrl
-          ? [emailButton(input.meetingUrl, "Join the meeting"), emailLinkFallback(input.meetingUrl)]
+          ? [emailButton(input.meetingUrl, "Entrar na chamada"), emailLinkFallback(input.meetingUrl)]
           : []),
       ],
     },
@@ -240,13 +258,13 @@ export function interviewCancelledEmail(
     input,
     { candidate_name: input.candidateName, event_name: input.eventName },
     {
-      heading: "Your interview was cancelled",
+      heading: "A sua entrevista foi cancelada",
       subtitle: input.eventName,
       after: input.scheduledAt
         ? [
             emailDetails([
-              emailDetailRow("Cancelled date", formatEmailDate(input.scheduledAt, input.timeZone)),
-              emailDetailRow("Cancelled time", formatEmailTime(input.scheduledAt, input.timeZone)),
+              emailDetailRow("Data cancelada", formatEmailDate(input.scheduledAt, input.timeZone)),
+              emailDetailRow("Hora cancelada", formatEmailTime(input.scheduledAt, input.timeZone)),
             ]),
           ]
         : [],

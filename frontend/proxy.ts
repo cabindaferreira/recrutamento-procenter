@@ -14,6 +14,8 @@ const PUBLIC_PATHS = new Set([
 
 const PUBLIC_PREFIXES = [
   "/careers/",
+  // Procenter: country / province / municipality lists for the application form
+  "/geo/",
   "/assessment/",
   "/assignment/",
   "/interview/",
@@ -48,6 +50,11 @@ export async function proxy(request: NextRequest) {
       { error: "Your session has ended. Please sign in again.", code: SESSION_EXPIRED },
       { status: 401 },
     );
+  }
+
+  // Procenter: visitors opening the site's address go straight to the open jobs, not the sign-in
+  if (!hasSessionCookie && pathname === "/") {
+    return NextResponse.redirect(new URL("/careers", request.url));
   }
 
   if (!hasSessionCookie && !isPublicRoute(pathname)) {

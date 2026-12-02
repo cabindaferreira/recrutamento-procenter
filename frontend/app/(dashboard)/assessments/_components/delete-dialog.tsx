@@ -21,11 +21,11 @@ export function AssessmentDeleteDialog({
   return (
     <ConfirmDeleteDialog
       open={isOpen}
-      title="Delete this assessment?"
+      title="Eliminar esta avaliação?"
       description={
         <>
-          <ConfirmDeleteName>{assessment?.title}</ConfirmDeleteName> will be
-          permanently deleted. This cannot be undone.
+          <ConfirmDeleteName>{assessment?.title}</ConfirmDeleteName> será
+          eliminada permanentemente. Esta ação não pode ser anulada.
         </>
       }
       isPending={isPending}

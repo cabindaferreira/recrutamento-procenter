@@ -16,4 +16,6 @@
 .git
 docs
 e2e
-**/tests
+backend/tests
+frontend/tests
+# Procenter: not **/tests, which also dropped the dashboard page frontend/app/(dashboard)/tests

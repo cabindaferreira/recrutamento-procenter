@@ -83,7 +83,7 @@ function TimeColumn<T extends number | string>({
 export function DateTimePicker({
   value,
   onChange,
-  placeholder = "Select date & time",
+  placeholder = "Selecionar data e hora",
   disabled = false,
   className,
 }: DateTimePickerProps) {

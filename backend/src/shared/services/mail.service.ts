@@ -7,6 +7,8 @@ export interface SendEmailOptions {
   html: string;
   /** Where a reply should go. Without it, replies go to the From address. */
   replyTo?: string;
+  /** Files sent with the email, such as a candidate's CV. */
+  attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }
 
 let transport: Transporter | null = null;
@@ -33,13 +35,20 @@ function getTransport(): Transporter {
   if (!transport) {
     const user = process.env.SMTP_USER;
     const secure = process.env.SMTP_SECURE === "true";
+    // The TLS cert is issued for SMTP_HOST, but we may need to CONNECT to a different address —
+    // e.g. the podman host gateway — to avoid NAT hairpin to the server's own public IP from
+    // inside the container. SMTP_CONNECT_HOST is that connect target; TLS is still validated
+    // against SMTP_HOST via the servername below. When unset, behaviour is unchanged.
+    const certName = process.env.SMTP_HOST;
+    const connectOverride = process.env.SMTP_CONNECT_HOST?.trim();
     transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: connectOverride || certName,
       port: Number(process.env.SMTP_PORT ?? 587),
       secure,
       // Without this, a server that does not offer STARTTLS would get the password and the email unencrypted
-      requireTLS: mustStartTls(process.env.SMTP_HOST, secure),
+      requireTLS: mustStartTls(certName, secure),
       ...(user ? { auth: { user, pass: process.env.SMTP_PASSWORD ?? "" } } : {}),
+      ...(connectOverride && certName ? { tls: { servername: certName } } : {}),
       pool: true,
       // A slow server must not hang the request that sends the email
       connectionTimeout: 10_000,
@@ -74,8 +83,15 @@ const RETRY_DELAY_MS = 2_000;
 
 export const mailService = {
   /** Sends, and tries once more after a short wait when the failure looks temporary. */
-  async sendEmail({ to, subject, html, replyTo }: SendEmailOptions) {
-    const message = { from: sender(), to, subject, html, ...(replyTo ? { replyTo } : {}) };
+  async sendEmail({ to, subject, html, replyTo, attachments }: SendEmailOptions) {
+    const message = {
+      from: sender(),
+      to,
+      subject,
+      html,
+      ...(replyTo ? { replyTo } : {}),
+      ...(attachments?.length ? { attachments } : {}),
+    };
     try {
       const info = await getTransport().sendMail(message);
       return { id: info.messageId };

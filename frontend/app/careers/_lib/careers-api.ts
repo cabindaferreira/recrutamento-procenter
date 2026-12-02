@@ -7,6 +7,8 @@ export type CompanyInfo = {
   logoUrl: string | null;
   description: string | null;
   website: string | null;
+  /** Procenter: look of the application form */
+  applicationFormStyle?: string;
 };
 
 function publicApi(path: string) {

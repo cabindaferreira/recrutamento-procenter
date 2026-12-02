@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { DemoCredentials } from "./_components/demo-credentials";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,8 +63,8 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="Sign in"
-      description="Use your OpenATS account to continue."
+      title="Entrar"
+      description="Use a sua conta Procenter para continuar."
     >
       <div className="flex flex-col gap-6">
         <form onSubmit={handleSubmit} noValidate>
@@ -80,7 +79,7 @@ export default function LoginPage() {
                 type="email"
                 autoComplete="email"
                 autoFocus
-                placeholder="you@company.com"
+                placeholder="voce@empresa.com"
                 className={authInputClass}
                 aria-invalid={fieldErrors.email ? true : undefined}
                 value={email}
@@ -92,12 +91,12 @@ export default function LoginPage() {
 
             <Field>
               <div className="flex items-center justify-between">
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">Senha</FieldLabel>
                 <Link
                   href="/forgot-password"
                   className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  Forgot password?
+                  Esqueceu a senha?
                 </Link>
               </div>
               <PasswordInput
@@ -119,19 +118,10 @@ export default function LoginPage() {
               disabled={submitting}
             >
               {submitting ? <Spinner /> : null}
-              {submitting ? "Signing in" : "Sign in"}
+              {submitting ? "A entrar" : "Entrar"}
             </Button>
           </FieldGroup>
         </form>
-
-        <DemoCredentials
-          onUse={(demoEmail, demoPassword) => {
-            setEmail(demoEmail);
-            setPassword(demoPassword);
-            setError(null);
-            setFieldErrors({});
-          }}
-        />
       </div>
     </AuthShell>
   );

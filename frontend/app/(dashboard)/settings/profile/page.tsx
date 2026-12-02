@@ -22,7 +22,7 @@ async function getCurrentUser(): Promise<CurrentUser | null> {
 export default async function ProfilePage() {
   const session = await getSession();
   if (!session) {
-    return <p className="p-6 text-slate-500">You are not signed in.</p>;
+    return <p className="p-6 text-slate-500">Não tem sessão iniciada.</p>;
   }
 
   const me = await getCurrentUser();

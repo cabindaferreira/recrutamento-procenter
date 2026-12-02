@@ -44,10 +44,14 @@ export type CandidateFlagFilter =
   | "assessment_expired"
   | "none";
 
+/** Procenter: quick filters on the team's marks. */
+export type CandidateMarkFilter = "unseen" | "seen" | "favorite" | "pinned" | "interviewed" | "not_interviewed";
+
 export type CandidateListFilters = {
   stageId?: number;
   search?: string;
-  status?: "active" | "rejected" | "offered" | "hired" | "withdrawn";
+  status?: "not_rejected" | "active" | "rejected" | "offered" | "hired" | "withdrawn";
+  mark?: CandidateMarkFilter;
   /** "score": highest first, knockouts last */
   sort?: "score";
   /** Min total score (0-100) */
@@ -57,6 +61,13 @@ export type CandidateListFilters = {
   fullyScored?: boolean;
   /** Min years of experience (estimate) */
   minExperience?: number;
+  /** Procenter: applied between these days, "YYYY-MM-DD" (inclusive) */
+  dateFrom?: string;
+  dateTo?: string;
+  /** Procenter: where the applicant lives */
+  province?: string;
+  municipalities?: string[];
+  bairro?: string;
   page?: number;
   limit?: number;
 };
@@ -67,11 +78,17 @@ export function candidateListParams(filters?: CandidateListFilters): URLSearchPa
   if (filters?.stageId) params.set("stageId", String(filters.stageId));
   if (filters?.search) params.set("search", filters.search);
   if (filters?.status) params.set("status", filters.status);
+  if (filters?.mark) params.set("mark", filters.mark);
   if (filters?.sort) params.set("sort", filters.sort);
   if (filters?.minScore !== undefined) params.set("minScore", String(filters.minScore));
   if (filters?.flag) params.set("flag", filters.flag);
   if (filters?.fullyScored) params.set("fullyScored", "true");
   if (filters?.minExperience !== undefined) params.set("minExperience", String(filters.minExperience));
+  if (filters?.dateFrom) params.set("dateFrom", filters.dateFrom);
+  if (filters?.dateTo) params.set("dateTo", filters.dateTo);
+  if (filters?.province) params.set("province", filters.province);
+  if (filters?.municipalities?.length) params.set("municipality", filters.municipalities.join("|"));
+  if (filters?.bairro) params.set("bairro", filters.bairro);
   if (filters?.page) params.set("page", String(filters.page));
   if (filters?.limit) params.set("limit", String(filters.limit));
   return params;
@@ -94,6 +111,8 @@ export function useCandidates(
   const hasFilters = !!(
     filters?.stageId ||
     filters?.search ||
+    filters?.status ||
+    filters?.mark ||
     filters?.sort ||
     filters?.minScore !== undefined ||
     filters?.flag ||
@@ -296,7 +315,7 @@ export function useUpdateCandidateBasicDetails() {
       if (!res.ok) {
         throw new Error(
           (json as { error?: string } | null)?.error ??
-            "Failed to update candidate",
+            "Falha ao atualizar o candidato",
         );
       }
 
@@ -366,6 +385,67 @@ export function useRateCandidate() {
         queryClient.invalidateQueries({ queryKey: ["candidates", variables.id], exact: true }),
         queryClient.invalidateQueries({ queryKey: ["candidates"] }),
       ]),
+  });
+}
+
+/** Procenter: ids of the whole filtered list, in order, for Anterior / Seguinte on the candidate page. */
+export function useCandidateIds(params: URLSearchParams | null) {
+  const query = params?.toString() ?? "";
+  return useQuery({
+    queryKey: ["candidates", "ids", query],
+    queryFn: () => clientFetch<{ data: number[] }>(`/candidates/ids${query ? `?${query}` : ""}`),
+    enabled: params !== null,
+    staleTime: 1000 * 60,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Procenter: the page tells the server once the application is on screen. */
+export function useMarkCandidateViewed() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => clientFetch(`/candidates/${id}/viewed`, { method: "POST" }),
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<{ data: CandidateDetail }>(["candidates", id], (old) =>
+        old?.data && !old.data.viewedAt ? { ...old, data: { ...old.data, viewedAt: new Date().toISOString() } } : old,
+      );
+      queryClient.invalidateQueries({ queryKey: ["candidates", id], exact: true });
+      queryClient.invalidateQueries({ queryKey: ["candidates", "all"] });
+    },
+  });
+}
+
+export type CandidateMarks = { pinned?: boolean; favorite?: boolean; seen?: boolean; interviewed?: boolean };
+
+/** Procenter: pin, favourite, or mark seen / unseen. The list updates at once and is then refetched. */
+export function useSetCandidateMarks() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, marks }: { id: number; marks: CandidateMarks }) =>
+      clientFetch(`/candidates/${id}/marks`, { method: "PUT", body: JSON.stringify(marks) }),
+    onMutate: async ({ id, marks }) => {
+      const patch = (c: Candidate): Candidate =>
+        c.id !== id
+          ? c
+          : {
+              ...c,
+              ...(marks.pinned !== undefined ? { pinned: marks.pinned } : {}),
+              ...(marks.favorite !== undefined ? { favorite: marks.favorite } : {}),
+              ...(marks.interviewed !== undefined
+                ? { interviewedAt: marks.interviewed ? new Date().toISOString() : null, interviewedByName: marks.interviewed ? c.interviewedByName : null }
+                : {}),
+              ...(marks.seen !== undefined
+                ? { viewedAt: marks.seen ? new Date().toISOString() : null, viewedByName: marks.seen ? c.viewedByName : null }
+                : {}),
+            };
+      queryClient.setQueriesData<CandidateListResponse>({ queryKey: ["candidates"] }, (old) =>
+        old && Array.isArray(old.data) ? { ...old, data: old.data.map(patch) } : old,
+      );
+      queryClient.setQueryData<{ data: CandidateDetail }>(["candidates", id], (old) =>
+        old?.data ? { ...old, data: patch(old.data) as CandidateDetail } : old,
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["candidates"] }),
   });
 }
 

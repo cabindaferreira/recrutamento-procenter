@@ -1,0 +1,47 @@
+/* Procenter: look of procenter.co.ao (Storefront theme) on the auth pages */
+.pc-auth {
+  /* turn the app primary + ring Procenter red inside the auth screens */
+  --primary: #f91b28;
+  --primary-foreground: #ffffff;
+  --ring: #f91b28;
+  --theme-color: #f91b28;
+  color-scheme: light;
+  min-height: 100svh;
+  font-family: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f5f5f6 url("/assets/procenter/fundo-site-tile.jpg") 0 0 / 2000px auto repeat;
+  background-attachment: fixed;
+  display: flow-root;
+}
+@media (max-width: 767px) {
+  .pc-auth { background-size: 1300px auto; background-attachment: scroll; }
+}
+
+/* the shell's own muted background is replaced by the texture */
+.pc-auth > div { background: transparent !important; }
+
+/* brand name next to the logo */
+.pc-auth .pc-brand { color: #111; }
+
+/* card: white with a soft shadow and a thin red top accent, like the site */
+.pc-auth .bg-card {
+  background: #ffffff !important;
+  border-color: #e5e5e7 !important;
+  border-top: 3px solid #f91b28 !important;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.07) !important;
+}
+
+/* links and focus in Procenter red */
+.pc-auth a:hover { color: #e50613; }
+.pc-auth a:focus-visible,
+.pc-auth button:focus-visible { outline-color: #f91b28 !important; }
+.pc-auth input:focus-visible { border-color: #f91b28 !important; box-shadow: 0 0 0 1px #f91b28 !important; }
+
+/* footer under the card */
+.pc-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+.pc-footer a { color: #6b7280; text-decoration: none; }
+.pc-footer a:hover { color: #f91b28; text-decoration: underline; }

@@ -12,6 +12,10 @@ import {
   bulkDeleteCandidates,
   bulkMoveCandidates,
   updateCandidateBasicDetails,
+  markCandidateViewed,
+  setCandidateMarks,
+  getCandidateIds,
+  getCandidateLocations,
 } from "./candidate.controller";
 
 import { setCandidateRating } from "../scoring/scoring.controller";
@@ -33,12 +37,16 @@ const upload = multer({
 router.post("/jobs/:jobId/apply", requireManager, requireJobView(), applyForJob);
 
 router.get("/", getCandidates);
+router.get("/ids", getCandidateIds);
+router.get("/locations", getCandidateLocations);
 router.get("/jobs/:jobId/board", requireManager, requireJobView(), getPipelineBoard);
 router.get("/jobs/:jobId", getCandidates);
 router.get("/:id/resume", getCandidateResume);
 router.get("/:id/cv-text", getCandidateCvText);
 router.get("/:id", getCandidateById);
 router.put("/:id/rating", requireCandidateView("id"), setCandidateRating);
+router.post("/:id/viewed", requireCandidateView("id"), markCandidateViewed);
+router.put("/:id/marks", requireManager, requireCandidateView("id"), setCandidateMarks);
 router.patch("/:id", requireManager, requireCandidateView("id"), upload.single("resume"), updateCandidateBasicDetails);
 // Before "/:id/stage", which would otherwise read "bulk" as an id.
 router.put("/bulk/stage", requireManager, bulkMoveCandidates);

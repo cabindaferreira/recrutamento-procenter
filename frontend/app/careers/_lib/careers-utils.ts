@@ -8,14 +8,35 @@ export type CareerJobRow = {
   location: string | null;
   departmentName: string;
   createdAt: string;
+  /** Procenter: one-line summary taken from the description (filled by the careers page) */
+  summary?: string | null;
 };
 
+const stripTags = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+/** Short summary for the job card: what the role is for, else its first responsibilities */
+export function jobSummary(html: string | null | undefined): string | null {
+  if (!html) return null;
+  const first = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+  const p1 = first ? stripTags(first[1]!) : "";
+  const para = p1.match(/^A Procenter est[aá] .*? para (.+)$/i);
+  if (para) {
+    const t = para[1]!.trim();
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  if (p1 && p1.length > 90) return p1;
+  const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].slice(0, 3).map((m) => stripTags(m[1]!).replace(/[.;]$/, ""));
+  if (items.length) return items.join(" · ");
+  return p1 || null;
+}
+
 export const EMPLOYMENT_LABELS: Record<Job["employmentType"], string> = {
-  full_time: "Full-time",
-  part_time: "Part-time",
-  contract: "Contract",
-  internship: "Internship",
-  freelance: "Freelance",
+  full_time: "Tempo inteiro",
+  part_time: "Tempo parcial",
+  contract: "Contrato",
+  internship: "Estágio",
+  freelance: "Freelancer",
 };
 
 export function employmentLabel(type: Job["employmentType"]) {
@@ -34,14 +55,14 @@ export function postedLabel(createdAt: string, now: number): string | null {
   if (Number.isNaN(created)) return null;
 
   const days = Math.round((startOfDay(now) - startOfDay(created)) / 86_400_000);
-  if (days <= 0) return "Posted today";
-  if (days === 1) return "Posted yesterday";
-  if (days < 7) return `Posted ${days} days ago`;
+  if (days <= 0) return "Publicada hoje";
+  if (days === 1) return "Publicada ontem";
+  if (days < 7) return `Publicada há ${days} dias`;
   if (days < 30) {
     const weeks = Math.floor(days / 7);
-    return `Posted ${weeks} ${weeks === 1 ? "week" : "weeks"} ago`;
+    return `Publicada há ${weeks} ${weeks === 1 ? "semana" : "semanas"}`;
   }
-  return `Posted ${new Date(created).toLocaleDateString("en-US", {
+  return `Publicada a ${new Date(created).toLocaleDateString("pt-PT", {
     month: "short",
     day: "numeric",
     year: "numeric",

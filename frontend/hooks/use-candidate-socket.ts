@@ -102,8 +102,8 @@ export function useCandidateSocket() {
 
     socket.on("assignment_submitted", (data: { candidateId: number }) => {
       queryClient.invalidateQueries({ queryKey: ["candidate-assignments", data.candidateId] });
-      toast.message("An assignment was handed in", {
-        action: { label: "View", onClick: () => router.push(`/candidates/${data.candidateId}`) },
+      toast.message("Foi entregue uma atribuição", {
+        action: { label: "Ver", onClick: () => router.push(`/candidates/${data.candidateId}`) },
       });
     });
 

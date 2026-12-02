@@ -21,11 +21,11 @@ export function TemplateDeleteDialog({
   return (
     <ConfirmDeleteDialog
       open={isOpen}
-      title="Delete this template?"
+      title="Eliminar este modelo?"
       description={
         <>
-          <ConfirmDeleteName>{template?.name}</ConfirmDeleteName> will be
-          permanently deleted. This cannot be undone.
+          <ConfirmDeleteName>{template?.name}</ConfirmDeleteName> será
+          eliminado permanentemente. Esta ação não pode ser anulada.
         </>
       }
       isPending={isPending}

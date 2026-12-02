@@ -41,10 +41,10 @@ export default function SettingsGeneralPage() {
           <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-slate-300 py-6 dark:border-neutral-700">
             <div className="min-w-0">
               <h1 className="text-2xl font-medium leading-none text-slate-900 dark:text-neutral-100">
-                Company settings
+                Definições da empresa
               </h1>
               <p className="mt-2 text-sm text-slate-600 dark:text-neutral-400">
-                Your company profile, the departments you hire for, and AI CV analysis.
+                O perfil da sua empresa, os departamentos para os quais recruta e a análise de CV por IA.
               </p>
             </div>
             {/* The profile form puts its save and cancel buttons here. */}
@@ -62,19 +62,19 @@ export default function SettingsGeneralPage() {
               className="mt-6 border-l-4 border-amber-500 bg-amber-50 px-4 py-3 dark:bg-amber-950/20"
             >
               <p className="text-sm font-semibold text-amber-900 dark:text-amber-300">
-                The background worker is not running
+                O processo em segundo plano não está em execução
               </p>
               <p className="mt-1 text-sm text-amber-800 dark:text-amber-400">
-                CVs are not being read, so new candidates will not appear in CV search, and the
-                files of deleted candidates are not erased. Start the worker on the server
-                (<code>pnpm start:worker</code> in <code>backend</code>). Nothing is lost: it
-                catches up once it is running.
+                Os CVs não estão a ser lidos, por isso os novos candidatos não aparecerão na pesquisa de
+                CV e os ficheiros dos candidatos eliminados não são apagados. Inicie o processo no servidor
+                (<code>pnpm start:worker</code> em <code>backend</code>). Nada se perde: recupera o atraso
+                assim que estiver em execução.
               </p>
             </div>
           )}
 
           {companyLoading ? (
-            <div className="grid gap-x-10 py-6 xl:grid-cols-[minmax(0,1fr)_400px]" aria-label="Loading settings">
+            <div className="grid gap-x-10 py-6 xl:grid-cols-[minmax(0,1fr)_400px]" aria-label="A carregar definições">
               <div className="space-y-6">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="h-28 animate-pulse rounded-md bg-slate-100 dark:bg-neutral-800" />
@@ -84,7 +84,7 @@ export default function SettingsGeneralPage() {
             </div>
           ) : companyError ? (
             <p role="alert" className="py-8 text-sm font-medium text-red-700 dark:text-red-400">
-              Could not load settings. Try refreshing the page.
+              Não foi possível carregar as definições. Tente atualizar a página.
             </p>
           ) : (
             // Departments and AI stay visible while the profile scrolls

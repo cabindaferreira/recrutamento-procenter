@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { useMemo, useState, use } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { NotFoundState } from "@/components/not-found-state";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 
 import {
   useCandidate,
+  useMarkCandidateViewed,
+  useCandidateIds,
   useDeleteCandidate,
   useMoveCandidateStage,
 } from "@/hooks/queries/use-candidates";
@@ -44,12 +46,50 @@ import { CandidateEditDialog } from "../_components/candidate-edit-dialog";
 import { CandidateDeleteDialog } from "../_components/candidate-delete-dialog";
 import { RejectCandidateDialog } from "./_components/dialogs/reject-candidate-dialog";
 import { useIsManager } from "@/hooks/use-role";
+import { readStoredFilters } from "../_lib/candidate-filter-storage";
+import { parseFilterState } from "../_lib/candidate-filter-state";
 
+// Procenter: a fresh page per candidate, so Anterior / Seguinte never carry one candidate's
+// unsaved state (stage picked, open dialogs, tab) over to the next.
 export default function CandidateDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { id } = use(params);
+  return <CandidateDetailInner key={id} id={id} />;
+}
+
+/** The candidate list this page belongs to, as /candidates/ids query parameters. */
+function navListParams(fromParam: string | null, backParam: string, jobId: number | undefined): URLSearchParams | null {
+  if (fromParam === "pipeline") {
+    if (!jobId) return null;
+    return new URLSearchParams({ job: String(jobId), status: "not_rejected" });
+  }
+  const source = new URLSearchParams(
+    fromParam === "candidates" && backParam ? backParam : (readStoredFilters() ?? ""),
+  );
+  const state = parseFilterState(source);
+  const out = new URLSearchParams();
+  if (state.jobId) out.set("job", String(state.jobId));
+  if (state.status !== "all") out.set("status", state.status);
+  if (state.mark !== "any") out.set("mark", state.mark);
+  if (state.sort === "score") out.set("sort", "score");
+  if (state.minScore !== undefined) out.set("minScore", String(state.minScore));
+  if (state.flag !== "any") out.set("flag", state.flag);
+  if (state.fullyScored) out.set("fullyScored", "true");
+  if (state.minExperience !== undefined) out.set("minExperience", String(state.minExperience));
+  if (state.dateFrom) out.set("dateFrom", state.dateFrom);
+  if (state.dateTo) out.set("dateTo", state.dateTo);
+  if (state.province) out.set("province", state.province);
+  if (state.municipalities.length) out.set("municipality", state.municipalities.join("|"));
+  if (state.bairro) out.set("bairro", state.bairro);
+  const q = source.get("q");
+  if (q) out.set("search", q);
+  return out;
+}
+
+function CandidateDetailInner({ id }: { id: string }) {
   const router = useRouter();
   const isManager = useIsManager();
   const queryClient = useQueryClient();
@@ -57,13 +97,52 @@ export default function CandidateDetailPage({
   const fromParam = searchParams.get("from");
   // Keep the list filters so Back returns to the same list
   const backParam = new URLSearchParams(searchParams.get("back") ?? "").toString();
-  const unwrappedParams = use(params);
-  const candidateId = parseInt(unwrappedParams.id, 10);
+  const candidateId = parseInt(id, 10);
 
-  const { data: candidateData, isLoading } = useCandidate(candidateId, {
+  const { data: candidateData, isLoading, isFetchedAfterMount, isFetching } = useCandidate(candidateId, {
     enabled: !isNaN(candidateId),
   });
   const candidate = candidateData?.data;
+
+  // Procenter: Anterior / Seguinte through the same list (filters and order) the user came from.
+  const { data: idsData } = useCandidateIds(
+    candidate ? navListParams(fromParam, backParam, candidate.jobId) : null,
+  );
+  const navIds = idsData?.data ?? [];
+  const navIndex = navIds.indexOf(candidateId);
+  const prevId = navIndex > 0 ? navIds[navIndex - 1] : undefined;
+  const nextId = navIndex >= 0 && navIndex < navIds.length - 1 ? navIds[navIndex + 1] : undefined;
+  const goTo = useCallback(
+    (target: number | undefined) => {
+      if (target === undefined) return;
+      const qs = searchParams.toString();
+      router.replace(`/candidates/${target}${qs ? `?${qs}` : ""}`, { scroll: false });
+    },
+    [router, searchParams],
+  );
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === "ArrowLeft" && prevId !== undefined) goTo(prevId);
+      if (e.key === "ArrowRight" && nextId !== undefined) goTo(nextId);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prevId, nextId, goTo]);
+
+  // Procenter: opening the application marks it as seen (once, the first time anyone opens it).
+  const markViewed = useMarkCandidateViewed();
+  const markedRef = useRef<number | null>(null);
+  // Wait for the fresh copy (not the list placeholder), so the refetch afterwards shows "Visto".
+  const needsMark = !!candidate && !candidate.viewedAt && isFetchedAfterMount && !isFetching;
+  useEffect(() => {
+    if (!needsMark || markedRef.current === candidateId) return;
+    markedRef.current = candidateId;
+    markViewed.mutate(candidateId);
+  }, [needsMark, candidateId, markViewed]);
 
   const { data: pipelineData } = usePipeline(candidate?.jobId ?? 0);
   const { data: assessmentsData } = useCandidateAssessments(candidateId);
@@ -144,10 +223,10 @@ export default function CandidateDetailPage({
     if (!candidate) return;
     deleteMutation.mutate(candidate.id, {
       onSuccess: () => {
-        toast.success("Candidate deleted");
+        toast.success("Candidato eliminado");
         router.push("/candidates");
       },
-      onError: (error) => toast.error(error.message || "Failed to delete the candidate"),
+      onError: (error) => toast.error(error.message || "Não foi possível eliminar o candidato"),
     });
   };
 
@@ -157,10 +236,10 @@ export default function CandidateDetailPage({
       { id: candidate.id, newStageId: Number(effectiveSelectedStageId) },
       {
         onSuccess: () => {
-          toast.success("Stage updated");
+          toast.success("Etapa atualizada");
           setSelectedStageId("");
         },
-        onError: (error) => toast.error(error.message || "Failed to move the candidate"),
+        onError: (error) => toast.error(error.message || "Não foi possível mover o candidato"),
       },
     );
   };
@@ -184,7 +263,7 @@ export default function CandidateDetailPage({
         <div className="flex flex-col items-center gap-3">
           <div className="size-8 border-[3px] border-slate-200 dark:border-neutral-700 border-t-[var(--theme-color)] rounded-full animate-spin" />
           <p className="text-slate-400 dark:text-neutral-500 text-sm font-medium">
-            Loading candidate…
+            A carregar candidato…
           </p>
         </div>
       </div>
@@ -193,9 +272,9 @@ export default function CandidateDetailPage({
 
   if (!candidate) {
     return (
-      <NotFoundState title="Candidate not found" description="They may have been deleted, or the link may be wrong.">
+      <NotFoundState title="Candidato não encontrado" description="Pode ter sido eliminado, ou o link pode estar incorreto.">
         <Button size="lg" onClick={() => router.push("/candidates")}>
-          Back to candidates
+          Voltar aos candidatos
         </Button>
       </NotFoundState>
     );
@@ -220,6 +299,16 @@ export default function CandidateDetailPage({
         onViewCv={() => setIsCvExpanded(true)}
         onViewScores={() => setActiveSection("scores")}
         onClose={handleClose}
+        nav={
+          navIndex >= 0
+            ? {
+                position: navIndex + 1,
+                total: navIds.length,
+                onPrev: prevId !== undefined ? () => goTo(prevId) : undefined,
+                onNext: nextId !== undefined ? () => goTo(nextId) : undefined,
+              }
+            : undefined
+        }
         onEdit={openEditDialog}
         onDelete={() => setDeleteTarget(true)}
       />

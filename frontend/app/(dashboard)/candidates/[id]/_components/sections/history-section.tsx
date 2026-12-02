@@ -18,10 +18,10 @@ function SectionHeader() {
   return (
     <div className="mb-6">
       <h3 className="text-sm font-bold text-slate-900 dark:text-neutral-100">
-        Stage History
+        Histórico de Etapas
       </h3>
       <p className="mt-0.5 text-sm text-slate-500 dark:text-neutral-400">
-        Progression through the hiring pipeline
+        Progresso ao longo do pipeline de contratação
       </p>
     </div>
   );
@@ -94,7 +94,7 @@ function TimelineRow({
                   : "bg-theme/10 text-theme dark:text-primary"
               }`}
             >
-              Current
+              Atual
             </span>
           )}
         </div>
@@ -110,8 +110,8 @@ function TimelineRow({
       <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-400">
         <HugeiconsIcon icon={Clock01Icon} className="size-3.5" />
         {item.isCurrent
-          ? `In this stage for ${formatElapsed(item.durationMs).toLowerCase()}`
-          : `Spent ${formatElapsed(item.durationMs).toLowerCase()} here`}
+          ? `Nesta etapa há ${formatElapsed(item.durationMs).toLowerCase()}`
+          : `Passou ${formatElapsed(item.durationMs).toLowerCase()} aqui`}
       </p>
     </li>
   );
@@ -153,10 +153,10 @@ export function HistorySection({
 
   const actorFor = (item: TimelineItem) => {
     if (item.movedBy === null) {
-      return item.isFirst ? "Submitted an application" : "Moved automatically";
+      return item.isFirst ? "Submeteu uma candidatura" : "Movido automaticamente";
     }
     const name = userNames.get(item.movedBy);
-    return name ? `Moved by ${name}` : null;
+    return name ? `Movido por ${name}` : null;
   };
 
   if (timeline.length === 0) {
@@ -171,11 +171,11 @@ export function HistorySection({
             />
           </div>
           <p className="text-sm font-semibold text-slate-700 dark:text-neutral-300">
-            No stage history yet
+            Ainda não há histórico de etapas
           </p>
           <p className="mx-auto mt-1 max-w-[300px] text-sm text-slate-500 dark:text-neutral-400">
-            Stage changes will appear here as the candidate moves through the
-            pipeline.
+            As mudanças de etapa aparecerão aqui à medida que o candidato avança
+            no pipeline.
           </p>
         </div>
       </div>
@@ -187,16 +187,16 @@ export function HistorySection({
       <SectionHeader />
 
       <dl className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-        <Tile label="Current stage">
+        <Tile label="Etapa atual">
           {summary.current
-            ? (stageMap[summary.current.stageId] ?? `Stage #${summary.current.stageId}`)
+            ? (stageMap[summary.current.stageId] ?? `Etapa #${summary.current.stageId}`)
             : "—"}
         </Tile>
-        <Tile label="Time in this stage">
+        <Tile label="Tempo nesta etapa">
           {summary.current ? formatElapsed(summary.current.durationMs) : "—"}
         </Tile>
-        <Tile label="In pipeline for">{formatElapsed(summary.totalMs)}</Tile>
-        <Tile label="Stage moves">{summary.moves}</Tile>
+        <Tile label="No pipeline há">{formatElapsed(summary.totalMs)}</Tile>
+        <Tile label="Mudanças de etapa">{summary.moves}</Tile>
       </dl>
 
       <div className="rounded-md border border-slate-300 bg-white px-5 py-5 dark:border-neutral-700 dark:bg-neutral-900">
@@ -205,7 +205,7 @@ export function HistorySection({
             <TimelineRow
               key={item.id}
               item={item}
-              stageName={stageMap[item.stageId] ?? `Stage #${item.stageId}`}
+              stageName={stageMap[item.stageId] ?? `Etapa #${item.stageId}`}
               actor={actorFor(item)}
               isHired={isHiredEntry(item)}
             />

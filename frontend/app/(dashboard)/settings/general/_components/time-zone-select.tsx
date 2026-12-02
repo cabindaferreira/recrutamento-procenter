@@ -67,8 +67,8 @@ export function TimeZoneSelect({
       onChange={onChange}
       options={timeZones}
       describe={describeZone}
-      searchPlaceholder="Search by city, region or offset"
-      emptyText="No time zone matches that."
+      searchPlaceholder="Pesquisar por cidade, região ou diferença horária"
+      emptyText="Nenhum fuso horário corresponde a isso."
       className={className}
     />
   );

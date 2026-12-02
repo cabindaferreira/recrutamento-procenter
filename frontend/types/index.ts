@@ -108,6 +108,8 @@ export type Company = {
   logoUrl: string | null;
   /** IANA name, such as "Asia/Colombo". Dates and times in emails are written in this zone. */
   timeZone: string;
+  /** Procenter: look of the public application form */
+  applicationFormStyle?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -252,6 +254,16 @@ export type Candidate = {
    * between [[ and ]]. Null when the candidate was found by name or email only.
    */
   cvSnippet?: string | null;
+  /** Procenter marks, shared by the team. viewedAt null = nobody has opened it yet. */
+  viewedAt?: string | null;
+  viewedByName?: string | null;
+  /** Procenter: candidate number in order of application (1 = first received). */
+  number?: number;
+  pinned?: boolean;
+  favorite?: boolean;
+  /** Procenter: marked as already interviewed (manual), and by whom. */
+  interviewedAt?: string | null;
+  interviewedByName?: string | null;
 };
 
 /** What the pipeline board needs about a candidate: the light row from `/candidates/jobs/:id/board`. */

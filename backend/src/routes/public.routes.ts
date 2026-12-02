@@ -27,7 +27,7 @@ import {
   markPublicOfferViewed,
 } from "../modules/offer/offer.controller";
 import { db } from "../db";
-import { candidates, jobs, candidateInterviews } from "../db/schema";
+import { candidates, jobs, candidateInterviews, company } from "../db/schema";
 import { and, eq } from "drizzle-orm";
 import rateLimit from "express-rate-limit";
 import { LOGO_CONTENT_TYPES, localStorage } from "../shared/services/local-storage";
@@ -35,6 +35,7 @@ import logger from "../utils/logger";
 import { completeInterviewBooking } from "../modules/interview/interview-confirm";
 import { getBusyRanges, isInterviewClash, overlapsBusy } from "../modules/interview/interview-slots";
 import { getErrorMessage } from "../utils/error.utils";
+import { testBookingService } from "../modules/test-booking/test-booking.service";
 
 const router: Router = Router();
 
@@ -160,6 +161,18 @@ router.get("/jobs", checkOrigins, listPublishedCareersJobs);
 router.get("/jobs/:id", checkOrigins, getPublicJobById);
 router.get("/jobs/:jobId/questions", checkOrigins, getPublicCustomQuestions);
 router.post("/jobs/:jobId/apply", checkOrigins, applyLimiter, applyForJob);
+// Procenter: free hours for the in-person test booked at the end of the application form
+router.get("/test-slots", checkOrigins, publicReadLimiter, async (_req, res) => {
+  try {
+    const { enabled, location, slots } = await testBookingService.listSlots();
+    // live numbers: the cPanel nginx in front caches plain GETs otherwise
+    res.set("Cache-Control", "no-store, private");
+    res.json({ data: { enabled, location, slots: slots.filter((x) => x.remaining > 0) } });
+  } catch (error) {
+    logger.error(`Failed to list test slots: ${getErrorMessage(error)}`);
+    res.status(500).json({ error: "Não foi possível carregar os horários" });
+  }
+});
 router.post(
   "/upload/resume",
   checkOrigins,
@@ -245,18 +258,32 @@ router.get("/interview/:token", publicReadLimiter, async (req, res) => {
     }));
 
     const { interviewerId: _interviewerId, ...publicIv } = iv;
+    const candidateName = iv.candidateName
+      ? `${iv.candidateName.first} ${iv.candidateName.last}`
+      : "";
+    // Procenter: the message is shown on this page as well as in the email, so fill in its
+    // variables here too (plain text; the page renders it as text, never as HTML).
+    const [companyRow] = await db.select({ name: company.name }).from(company).limit(1);
+    const vars: Record<string, string> = {
+      candidate_name: candidateName,
+      job_title: iv.jobTitle ?? "",
+      event_name: iv.eventName ?? "",
+      company_name: companyRow?.name ?? "",
+    };
+    const bodyText = iv.bodyText
+      ? iv.bodyText.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key: string) => vars[key] ?? all)
+      : iv.bodyText;
     res.status(200).json({
       data: {
         ...publicIv,
+        bodyText,
         timeSlots,
-        candidateName: iv.candidateName
-          ? `${iv.candidateName.first} ${iv.candidateName.last}`
-          : "Unknown",
+        candidateName: candidateName || "Candidato",
       },
     });
   } catch (e) {
     logger.error(`Failed to fetch public interview by token: ${getErrorMessage(e)}`);
-    res.status(500).json({ error: "Something went wrong. Please try again." });
+    res.status(500).json({ error: "Ocorreu um problema. Tente novamente." });
   }
 });
 
@@ -280,14 +307,14 @@ router.patch(
       }
 
       if (iv.tokenExpiresAt && iv.tokenExpiresAt < new Date()) {
-        res.status(410).json({ error: "This scheduling link has expired" });
+        res.status(410).json({ error: "Este link de marcação já expirou. Contacte a equipa de recrutamento pelo 941 001 111." });
         return;
       }
 
       if (iv.status === "scheduled") {
         res
           .status(409)
-          .json({ error: "This interview has already been scheduled" });
+          .json({ error: "Esta entrevista já foi marcada." });
         return;
       }
 
@@ -313,7 +340,7 @@ router.patch(
       if (scheduledAt.getTime() <= Date.now()) {
         res.status(400).json({
           error:
-            "This time slot has already passed. Please contact the hiring team for new times.",
+            "Este horário já passou. Contacte a equipa de recrutamento para receber novos horários.",
         });
         return;
       }
@@ -321,7 +348,7 @@ router.patch(
       const slotTaken = () =>
         res.status(409).json({
           error:
-            "This time slot is no longer available. Please pick a different time.",
+            "Este horário já não está disponível. Escolha outro horário.",
           code: "SLOT_TAKEN",
         });
 
@@ -364,7 +391,7 @@ router.patch(
       if (claimed.length === 0) {
         res
           .status(409)
-          .json({ error: "This interview has already been scheduled" });
+          .json({ error: "Esta entrevista já foi marcada." });
         return;
       }
 
@@ -375,7 +402,7 @@ router.patch(
       logger.error(`Failed to select interview slot: ${getErrorMessage(e)}`);
       res
         .status(500)
-        .json({ error: "Something went wrong. Please try again." });
+        .json({ error: "Ocorreu um problema. Tente novamente." });
     }
   },
 );

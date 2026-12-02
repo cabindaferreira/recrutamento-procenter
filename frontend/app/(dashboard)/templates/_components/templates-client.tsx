@@ -18,6 +18,7 @@ import { TemplateDeleteDialog } from "./delete-dialog";
 import { DuplicateTemplateDialog } from "./duplicate-dialog";
 import { TemplatesTabs, type TemplatesTab } from "./templates-tabs";
 import { AutomaticEmailsList } from "./automatic-emails-list";
+import { ApplicationFormStyles } from "./application-form-styles";
 
 const PAGE_LIMIT = 15;
 
@@ -85,15 +86,15 @@ export default function TemplatesPageClient({ tab = "yours" }: { tab?: Templates
         {
           onSuccess: (res) => {
             setDuplicateTarget(null);
-            toast.success(`Created "${name}"`, {
+            toast.success(`"${name}" criado`, {
               action: {
-                label: "Open",
+                label: "Abrir",
                 onClick: () => router.push(`/templates/${res.data.id}/edit`),
               },
             });
           },
           onError: (error) =>
-            toast.error(error.message || "Failed to duplicate the template"),
+            toast.error(error.message || "Não foi possível duplicar o modelo"),
         },
       );
     },
@@ -106,9 +107,9 @@ export default function TemplatesPageClient({ tab = "yours" }: { tab?: Templates
       if (ids.length === 0) return false;
       try {
         await bulkDeleteMutation.mutateAsync(ids);
-        toast.success(`Deleted ${ids.length} ${ids.length === 1 ? "template" : "templates"}`);
+        toast.success(`${ids.length} ${ids.length === 1 ? "modelo eliminado" : "modelos eliminados"}`);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Failed to delete the templates");
+        toast.error(error instanceof Error ? error.message : "Não foi possível eliminar os modelos");
         return false;
       }
     },
@@ -123,10 +124,10 @@ export default function TemplatesPageClient({ tab = "yours" }: { tab?: Templates
     if (deleteId === null) return;
     deleteMutation.mutate(deleteId, {
       onSuccess: () => {
-        toast.success("Template deleted");
+        toast.success("Modelo eliminado");
         setDeleteId(null);
       },
-      onError: (error) => toast.error(error.message || "Failed to delete the template"),
+      onError: (error) => toast.error(error.message || "Não foi possível eliminar o modelo"),
     });
   }, [deleteId, deleteMutation]);
 
@@ -147,6 +148,10 @@ export default function TemplatesPageClient({ tab = "yours" }: { tab?: Templates
       {tab === "automatic" ? (
         <div className="flex-1 min-h-0 overflow-y-auto">
           <AutomaticEmailsList />
+        </div>
+      ) : tab === "form" ? (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <ApplicationFormStyles />
         </div>
       ) : (
         <>

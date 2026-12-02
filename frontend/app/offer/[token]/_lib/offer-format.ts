@@ -38,12 +38,12 @@ const EMPLOYMENT_LABELS: Record<string, string> = {
 
 export function fmtCurrency(value: number | string | null): string {
   if (value == null) return "—";
-  return Number(value).toLocaleString("en-US");
+  return Number(value).toLocaleString("pt-PT");
 }
 
 export function fmtDate(value: string | null): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("pt-PT", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -52,7 +52,7 @@ export function fmtDate(value: string | null): string {
 
 /** Date and time in the reader's time zone */
 export function fmtDateTime(value: string): string {
-  return new Date(value).toLocaleString("en-US", {
+  return new Date(value).toLocaleString("pt-PT", {
     year: "numeric",
     month: "long",
     day: "numeric",

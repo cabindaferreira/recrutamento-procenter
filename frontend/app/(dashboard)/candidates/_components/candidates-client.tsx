@@ -87,17 +87,30 @@ export default function CandidatesPageClient() {
     scoreFilter !== undefined ||
     onlyFullyScored ||
     filters.flag !== "any" ||
-    filters.minExperience !== undefined;
+    filters.mark !== "any" ||
+    filters.status === "not_rejected" ||
+    filters.minExperience !== undefined ||
+    !!filters.dateFrom ||
+    !!filters.dateTo ||
+    !!filters.province ||
+    filters.municipalities.length > 0 ||
+    !!filters.bairro;
 
   // ── Data ───────────────────────────────────────────────────
   const { data: candidatesData, isLoading } = useCandidates(selectedJobId, {
     search: debouncedSearch || undefined,
     status: selectedStatus === "all" ? undefined : selectedStatus,
+    mark: filters.mark === "any" ? undefined : filters.mark,
     sort: filters.sort === "score" ? "score" : undefined,
     minScore: scoreFilter,
     flag: filters.flag === "any" ? undefined : filters.flag,
     fullyScored: onlyFullyScored || undefined,
     minExperience: filters.minExperience,
+    dateFrom: filters.dateFrom,
+    dateTo: filters.dateTo,
+    province: filters.province,
+    municipalities: filters.municipalities,
+    bairro: filters.bairro,
     page,
     limit: PAGE_LIMIT,
   }, { enabled: hydrated });
@@ -124,9 +137,9 @@ export default function CandidatesPageClient() {
           });
           count += data.count;
         }
-        toast.success(`Deleted ${count} ${count === 1 ? "candidate" : "candidates"}`);
+        toast.success(`${count} ${count === 1 ? "candidato eliminado" : "candidatos eliminados"}`);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Failed to delete the candidates");
+        toast.error(error instanceof Error ? error.message : "Não foi possível eliminar os candidatos");
         return false;
       }
     },
@@ -139,13 +152,13 @@ export default function CandidatesPageClient() {
       try {
         const { data } = await bulkRejectMutation.mutateAsync({ candidateIds: ids, reason });
         if (data.failed.length > 0) {
-          toast.error(`Rejected ${data.rejected.length}, but ${data.failed.length} could not be rejected`);
+          toast.error(`Rejeitados ${data.rejected.length}, mas não foi possível rejeitar ${data.failed.length}`);
           // Keep only the failed ones selected
           return data.failed.map((f) => f.id);
         }
-        toast.success(`Rejected ${data.rejected.length} ${data.rejected.length === 1 ? "candidate" : "candidates"}`);
+        toast.success(`${data.rejected.length} ${data.rejected.length === 1 ? "candidato rejeitado" : "candidatos rejeitados"}`);
       } catch {
-        toast.error("Failed to reject the candidates");
+        toast.error("Não foi possível rejeitar os candidatos");
         return false;
       }
     },
@@ -160,13 +173,13 @@ export default function CandidatesPageClient() {
       const { data } = await bulkDeleteMutation.mutateAsync({
         jobId: selectedJobId,
         search: debouncedSearch || undefined,
-        status: selectedStatus === "all" ? undefined : selectedStatus,
+        status: selectedStatus === "rejected" ? "rejected" : undefined,
         // Server deletes nothing if the count changed
         expectedCount: total,
       });
-      toast.success(`Deleted ${data.count} ${data.count === 1 ? "candidate" : "candidates"}`);
+      toast.success(`${data.count} ${data.count === 1 ? "candidato eliminado" : "candidatos eliminados"}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete the candidates");
+      toast.error(error instanceof Error ? error.message : "Não foi possível eliminar os candidatos");
       return false;
     }
   }, [
@@ -179,8 +192,8 @@ export default function CandidatesPageClient() {
 
   const selectionScopeKey = useMemo(
     () =>
-      `${selectedJobId ?? "all"}|${selectedStatus}|${debouncedSearch}|${filters.sort}|${scoreFilter ?? ""}|${filters.flag}|${onlyFullyScored}|${filters.minExperience ?? ""}`,
-    [debouncedSearch, selectedJobId, selectedStatus, filters.sort, scoreFilter, filters.flag, onlyFullyScored, filters.minExperience],
+      `${selectedJobId ?? "all"}|${selectedStatus}|${debouncedSearch}|${filters.sort}|${scoreFilter ?? ""}|${filters.flag}|${filters.mark}|${onlyFullyScored}|${filters.minExperience ?? ""}|${filters.dateFrom ?? ""}|${filters.dateTo ?? ""}|${filters.province ?? ""}|${filters.municipalities.join(",")}|${filters.bairro ?? ""}`,
+    [debouncedSearch, selectedJobId, selectedStatus, filters.sort, scoreFilter, filters.flag, filters.mark, onlyFullyScored, filters.minExperience, filters.dateFrom, filters.dateTo, filters.province, filters.municipalities, filters.bairro],
   );
 
   const handleSearchChange = useCallback((value: string) => {
@@ -191,10 +204,10 @@ export default function CandidatesPageClient() {
     if (!deleteTarget) return;
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
-        toast.success("Candidate deleted");
+        toast.success("Candidato eliminado");
         setDeleteTarget(null);
       },
-      onError: (error) => toast.error(error.message || "Failed to delete the candidate"),
+      onError: (error) => toast.error(error.message || "Não foi possível eliminar o candidato"),
     });
   }, [deleteTarget, deleteMutation]);
 
@@ -204,10 +217,12 @@ export default function CandidatesPageClient() {
   const handleRowClick = useCallback(
     (candidate: Candidate) => {
       // Pass filters so Back returns to the same list
-      const back = searchParams.toString();
+      const backParams = new URLSearchParams(searchParams.toString());
+      if (debouncedSearch) backParams.set("q", debouncedSearch);
+      const back = backParams.toString();
       router.push(`/candidates/${candidate.id}?from=candidates${back ? `&back=${encodeURIComponent(back)}` : ""}`);
     },
-    [router, searchParams],
+    [router, searchParams, debouncedSearch],
   );
 
   const handleClearFilters = useCallback(() => {
@@ -221,7 +236,7 @@ export default function CandidatesPageClient() {
       {/* Fixed header — never scrolls away */}
       <div className="flex-shrink-0 px-6 pt-4 pb-3 flex items-center justify-between">
         <h1 className="text-2xl font-medium text-slate-900 dark:text-neutral-100 leading-none">
-          Manage Candidates
+          Gerir Candidatos
         </h1>
       </div>
 

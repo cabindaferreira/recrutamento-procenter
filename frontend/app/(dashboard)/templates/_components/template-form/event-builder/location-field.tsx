@@ -12,10 +12,10 @@ interface LocationFieldProps {
 
 export function LocationField({ value, onChange, readOnly = false }: LocationFieldProps) {
   return (
-    <FormField label="Address" htmlFor="template-location" hint="Include the building, floor or room if it helps.">
+    <FormField label="Morada" htmlFor="template-location" hint="Inclua o edifício, o piso ou a sala, se ajudar.">
       <Input
         id="template-location"
-        placeholder="e.g. 12 Park Street, 4th floor"
+        placeholder="ex.: Rua do Parque 12, 4.º andar"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         readOnly={readOnly}

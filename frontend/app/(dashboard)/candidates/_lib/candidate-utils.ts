@@ -1,10 +1,10 @@
-export type CandidateStatusFilter = "all" | "active" | "rejected";
+export type CandidateStatusFilter = "all" | "not_rejected" | "rejected";
 
 export function getStatusLabel(status: CandidateStatusFilter): string {
   const labels: Record<CandidateStatusFilter, string> = {
-    all: "All Statuses",
-    active: "Active",
-    rejected: "Rejected",
+    all: "Todos",
+    not_rejected: "Não rejeitados",
+    rejected: "Rejeitados",
   };
   return labels[status];
 }

@@ -4,7 +4,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 
 // Must match `resetPasswordTokenExpiresIn` in options.ts.
 export const PASSWORD_LINK_EXPIRES_IN_SECONDS = 60 * 60 * 24;
-const EXPIRY_TEXT = "24 hours";
+const EXPIRY_TEXT = "24 horas";
 
 export type PasswordLinkKind = "invite" | "reset";
 
@@ -52,7 +52,7 @@ function escapeHtml(value: string): string {
 function emailButton(href: string, label: string): string {
   return [
     '<div style="text-align:center;margin:28px 0 8px">',
-    `<a href="${escapeHtml(href)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;padding:12px 32px;border-radius:9999px;font-size:14px;font-weight:600;text-decoration:none">${label}</a>`,
+    `<a href="${escapeHtml(href)}" style="display:inline-block;background:#f91b28;color:#ffffff;padding:12px 32px;border-radius:9999px;font-size:14px;font-weight:600;text-decoration:none">${label}</a>`,
     "</div>",
   ].join("");
 }
@@ -65,7 +65,7 @@ function emailCard(opts: {
   return [
     "<div style=\"background:#f1f5f9;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif\">",
     '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden">',
-    '<div style="background:#0a0a0a;padding:28px 28px 24px">',
+    '<div style="background:#f91b28;padding:28px 28px 24px">',
     `<h1 style="margin:0;font-size:20px;font-weight:700;color:#ffffff;line-height:1.3">${opts.heading}</h1>`,
     opts.subtitle
       ? `<p style="margin:6px 0 0;font-size:14px;color:#a3a3a3">${opts.subtitle}</p>`
@@ -75,7 +75,7 @@ function emailCard(opts: {
     opts.bodyHtml,
     "</div>",
     "</div>",
-    '<p style="text-align:center;font-size:12px;color:#94a3b8;margin:16px 0 0">Powered by OpenATS</p>',
+    '<p style="text-align:center;font-size:12px;color:#94a3b8;margin:16px 0 0">Enviado pela Procenter</p>',
     "</div>",
   ].join("");
 }
@@ -88,7 +88,7 @@ function fallbackLink(url: string): string {
   const safe = escapeHtml(url);
   return [
     '<p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#94a3b8">',
-    "If the button does not work, copy this link into your browser:<br>",
+    "Se o botão não funcionar, copie este link para o seu navegador:<br>",
     `<a href="${safe}" style="color:#64748b;word-break:break-all">${safe}</a>`,
     "</p>",
   ].join("");
@@ -99,23 +99,23 @@ export function buildPasswordEmail(
   opts: { name?: string | null; url: string },
 ): { subject: string; html: string } {
   const greeting = paragraph(
-    opts.name?.trim() ? `Hi ${escapeHtml(opts.name.trim())},` : "Hi,",
+    opts.name?.trim() ? `Olá ${escapeHtml(opts.name.trim())},` : "Olá,",
   );
 
   if (kind === "invite") {
     return {
-      subject: "Set your password for OpenATS",
+      subject: "Defina a sua senha na Procenter",
       html: emailCard({
-        heading: "Set your password",
-        subtitle: "You have been invited to OpenATS",
+        heading: "Defina a sua senha",
+        subtitle: "Foi convidado para a Procenter",
         bodyHtml: [
           greeting,
           paragraph(
-            "An account has been created for you on OpenATS. Choose a password to finish setting it up.",
+            "Foi criada uma conta para si na Procenter. Escolha uma senha para concluir a configuração.",
           ),
-          emailButton(opts.url, "Set your password"),
+          emailButton(opts.url, "Definir senha"),
           paragraph(
-            `This link expires in ${EXPIRY_TEXT} and can be used once. If it has expired, use "Forgot password?" on the sign-in page to get a new one.`,
+            `Este link expira em ${EXPIRY_TEXT} e só pode ser usado uma vez. Se já expirou, use "Esqueceu a senha?" na página de entrada para obter um novo.`,
           ),
           fallbackLink(opts.url),
         ].join(""),
@@ -124,17 +124,17 @@ export function buildPasswordEmail(
   }
 
   return {
-    subject: "Reset your OpenATS password",
+    subject: "Redefinir a sua senha na Procenter",
     html: emailCard({
-      heading: "Reset your password",
+      heading: "Redefinir a sua senha",
       bodyHtml: [
         greeting,
         paragraph(
-          "We received a request to reset the password for your OpenATS account.",
+          "Recebemos um pedido para redefinir a senha da sua conta Procenter.",
         ),
-        emailButton(opts.url, "Reset your password"),
+        emailButton(opts.url, "Redefinir senha"),
         paragraph(
-          `This link expires in ${EXPIRY_TEXT} and can be used once. If you did not ask for this, you can ignore this email and your password will stay the same.`,
+          `Este link expira em ${EXPIRY_TEXT} e só pode ser usado uma vez. Se não pediu isto, pode ignorar este email e a sua senha permanecerá a mesma.`,
         ),
         fallbackLink(opts.url),
       ].join(""),
@@ -149,13 +149,17 @@ function getTransport(): Transporter {
   if (!transport) {
     const user = process.env.SMTP_USER;
     const secure = process.env.SMTP_SECURE === "true";
+    // Procenter: SMTP_CONNECT_HOST = address to connect to (pod -> host bridge); TLS still checked against SMTP_HOST
+    const certName = process.env.SMTP_HOST;
+    const connectOverride = process.env.SMTP_CONNECT_HOST?.trim();
     transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: connectOverride || certName,
       port: smtpPort() ?? 587,
       secure,
       // Without this, a server that does not offer STARTTLS would get the password and the email unencrypted
-      requireTLS: mustStartTls(process.env.SMTP_HOST, secure),
+      requireTLS: mustStartTls(certName, secure),
       ...(user ? { auth: { user, pass: process.env.SMTP_PASSWORD ?? "" } } : {}),
+      ...(connectOverride && certName ? { tls: { servername: certName } } : {}),
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 20_000,
@@ -166,7 +170,7 @@ function getTransport(): Transporter {
 
 async function sendThroughSmtp(message: { to: string; subject: string; html: string }): Promise<void> {
   await getTransport().sendMail({
-    from: { name: process.env.MAIL_FROM_NAME || "OpenATS", address: process.env.MAIL_FROM ?? "" },
+    from: { name: process.env.MAIL_FROM_NAME || "Procenter", address: process.env.MAIL_FROM ?? "" },
     to: message.to,
     subject: message.subject,
     html: message.html,

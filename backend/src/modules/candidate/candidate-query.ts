@@ -18,3 +18,10 @@ export function parseMinYears(raw: unknown): number | undefined {
   const value = Number(raw);
   return Number.isFinite(value) ? Math.min(60, Math.max(0, value)) : undefined;
 }
+
+/** Procenter: a calendar day "YYYY-MM-DD" from the query string, or undefined if it is not one. */
+export function parseDay(raw: unknown): string | undefined {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return undefined;
+  const d = new Date(`${raw}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== raw ? undefined : raw;
+}

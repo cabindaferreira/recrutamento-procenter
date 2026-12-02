@@ -22,11 +22,11 @@ export function JobDeleteDialog({
   return (
     <ConfirmDeleteDialog
       open={isOpen}
-      title="Delete this job?"
+      title="Eliminar esta vaga?"
       description={
         <>
-          <ConfirmDeleteName>{job?.title}</ConfirmDeleteName> will be
-          permanently deleted. This cannot be undone.
+          <ConfirmDeleteName>{job?.title}</ConfirmDeleteName> será
+          eliminada permanentemente. Esta ação não pode ser anulada.
         </>
       }
       isPending={isPending}

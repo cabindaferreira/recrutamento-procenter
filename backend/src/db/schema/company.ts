@@ -1,5 +1,6 @@
 import {
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -19,6 +20,10 @@ export const company = pgTable("company", {
   logoUrl: varchar("logo_url", { length: 1000 }),
   // IANA name, such as "Asia/Colombo". Dates and times in emails are written in this zone.
   timeZone: varchar("time_zone", { length: 64 }).notNull().default("UTC"),
+  // Procenter: look of the public application form (classic | cards | steps | conversation | sidebar)
+  applicationFormStyle: varchar("application_form_style", { length: 32 }).notNull().default("classic"),
+  /** Procenter: days, hours and places of the in-person tests (null = defaults, see test-booking.service.ts) */
+  testSchedule: jsonb("test_schedule"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

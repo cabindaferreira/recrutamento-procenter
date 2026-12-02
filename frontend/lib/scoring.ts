@@ -4,10 +4,10 @@ export type ScorePart = "questions" | "assessment" | "rating" | "interview";
 export type Weights = Record<ScorePart, number>;
 
 export const SCORE_PARTS: { id: ScorePart; label: string; hint: string }[] = [
-  { id: "questions", label: "Questions", hint: "Points from the application questions" },
-  { id: "assessment", label: "Assessment", hint: "The test result, once the candidate finishes it" },
-  { id: "rating", label: "Rating", hint: "Stars the team gives after reading the CV" },
-  { id: "interview", label: "Interview", hint: "Average of the interviewers' scorecards" },
+  { id: "questions", label: "Perguntas", hint: "Pontos das perguntas da candidatura" },
+  { id: "assessment", label: "Avaliação", hint: "O resultado do teste, assim que o candidato o concluir" },
+  { id: "rating", label: "Classificação", hint: "Estrelas que a equipa dá após ler o CV" },
+  { id: "interview", label: "Entrevista", hint: "Média das fichas de avaliação dos entrevistadores" },
 ];
 
 /** Each part's share in percent, adds up to 100 */
@@ -48,7 +48,7 @@ export function scoreTone(value: string | number | null | undefined): ScoreTone 
 /** e.g. "2 of 4 parts scored" */
 export function describeParts(scored: number | undefined, weighted: number | undefined): string | null {
   if (scored === undefined || weighted === undefined || weighted <= 0) return null;
-  return `${scored} of ${weighted} ${weighted === 1 ? "part" : "parts"} scored`;
+  return `${scored} de ${weighted} ${weighted === 1 ? "parte pontuada" : "partes pontuadas"}`;
 }
 
 export interface CandidateFlag {
@@ -68,23 +68,23 @@ export function candidateFlags(c: {
   if (c.knockedOut) {
     flags.push({
       key: "knockout",
-      label: "Does not meet requirements",
+      label: "Não cumpre os requisitos",
       explanation:
-        "They picked an answer marked as a knockout on the application form. This does not change their score.",
+        "Escolheu uma resposta marcada como eliminatória no formulário de candidatura. Isto não altera a pontuação.",
     });
   }
   if (c.assessmentPassed === false) {
     flags.push({
       key: "failed_assessment",
-      label: "Failed assessment",
-      explanation: "They scored below the pass mark on the test. They are not rejected automatically.",
+      label: "Reprovou na avaliação",
+      explanation: "Teve uma pontuação abaixo da nota mínima no teste. Não é rejeitado automaticamente.",
     });
   }
   if (c.assessmentExpired) {
     flags.push({
       key: "assessment_expired",
-      label: "Assessment expired",
-      explanation: "The test link ran out unused, so the Assessment part counts as 0.",
+      label: "Avaliação expirada",
+      explanation: "O link do teste expirou sem ser usado, por isso a parte de Avaliação conta como 0.",
     });
   }
   return flags;

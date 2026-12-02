@@ -7,10 +7,10 @@ import { Input } from "@/components/ui/input";
 import type { Job } from "@/types";
 
 const EMPLOYMENT_LABELS: Record<string, string> = {
-  full_time: "Full time",
-  part_time: "Part time",
-  contract: "Contract",
-  internship: "Internship",
+  full_time: "Tempo inteiro",
+  part_time: "Tempo parcial",
+  contract: "Contrato",
+  internship: "Estágio",
   freelance: "Freelance",
 };
 
@@ -41,7 +41,7 @@ export function BoardHeader({
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <h1 className="truncate text-xl font-semibold text-slate-900 dark:text-neutral-100">
-              {job?.title ?? "Hiring pipeline"}
+              {job?.title ?? "Pipeline de contratação"}
             </h1>
             {job && (
               <span
@@ -51,7 +51,7 @@ export function BoardHeader({
                     : "border-slate-300 bg-slate-50 text-slate-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
                 }`}
               >
-                {published ? "Published" : job.status}
+                {published ? "Publicada" : job.status}
               </span>
             )}
           </div>
@@ -61,8 +61,8 @@ export function BoardHeader({
               {job.location ? ` · ${job.location}` : ""}
               {candidateCount !== null &&
                 (matchCount !== null
-                  ? ` · ${matchCount} of ${candidateCount} match`
-                  : ` · ${candidateCount} ${candidateCount === 1 ? "candidate" : "candidates"} in process`)}
+                  ? ` · ${matchCount} de ${candidateCount} correspondem`
+                  : ` · ${candidateCount} ${candidateCount === 1 ? "candidato" : "candidatos"} em processo`)}
             </p>
           )}
         </div>
@@ -78,8 +78,8 @@ export function BoardHeader({
             <Input
               id={searchId}
               type="search"
-              aria-label="Search candidates"
-              placeholder="Search name or email"
+              aria-label="Pesquisar candidatos"
+              placeholder="Pesquisar nome ou email"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               onKeyDown={(e) => {
@@ -90,7 +90,7 @@ export function BoardHeader({
             {search && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label="Limpar pesquisa"
                 onClick={() => onSearchChange("")}
                 className="absolute top-1/2 right-2 z-10 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
               >
@@ -104,7 +104,7 @@ export function BoardHeader({
           className="h-9 gap-2 px-4 text-sm"
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" strokeWidth={2} />
-          Back to job
+          Voltar à vaga
         </Button>
         </div>
       </div>

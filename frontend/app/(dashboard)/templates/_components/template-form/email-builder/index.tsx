@@ -43,8 +43,8 @@ export function EmailBuilder({
       ) : (
         !readOnly && (
           <p className="text-[13px] text-slate-500 dark:text-neutral-400">
-            Type <kbd className="rounded border border-slate-300 bg-slate-100 px-1 font-mono text-xs dark:border-neutral-600 dark:bg-neutral-800">/</kbd>{" "}
-            in the body for headings, lists, buttons and variables.
+            Escreva <kbd className="rounded border border-slate-300 bg-slate-100 px-1 font-mono text-xs dark:border-neutral-600 dark:bg-neutral-800">/</kbd>{" "}
+            no corpo para títulos, listas, botões e variáveis.
           </p>
         )
       )}

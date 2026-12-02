@@ -10,7 +10,7 @@ export function useUploadLogo() {
       formData.append("file", file);
       const res = await fetch("/api/upload/logo", { method: "POST", body: formData });
       const json = await res.json().catch(() => null) as { data: { url: string } } | { error?: string } | null;
-      if (!res.ok) throw new Error((json as { error?: string } | null)?.error ?? "Upload failed");
+      if (!res.ok) throw new Error((json as { error?: string } | null)?.error ?? "Falha no carregamento");
       return (json as { data: { url: string } }).data;
     },
     onSuccess: () => {
@@ -34,6 +34,21 @@ export function useUpsertCompany() {
       clientFetch<{ data: Company }>("/company", {
         method: "PUT",
         body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company"] });
+    },
+  });
+}
+
+/** Procenter: switch the look of the public application form */
+export function useSetApplicationFormStyle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (style: string) =>
+      clientFetch<{ data: { applicationFormStyle: string } }>("/company/application-form-style", {
+        method: "PUT",
+        body: JSON.stringify({ style }),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["company"] });

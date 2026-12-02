@@ -18,7 +18,7 @@ export function isTimeZone(value: string): boolean {
 
 /** "Monday, October 12, 2026", on the calendar of the given zone. */
 export function formatEmailDate(date: Date, timeZone: string = DEFAULT_TIME_ZONE): string {
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString("pt-PT", {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -32,7 +32,7 @@ export function formatEmailDate(date: Date, timeZone: string = DEFAULT_TIME_ZONE
  * cannot be misread by someone who is somewhere else.
  */
 export function formatEmailTime(date: Date, timeZone: string = DEFAULT_TIME_ZONE): string {
-  const time = date.toLocaleTimeString("en-US", {
+  const time = date.toLocaleTimeString("pt-PT", {
     hour: "numeric",
     minute: "2-digit",
     timeZoneName: "short",

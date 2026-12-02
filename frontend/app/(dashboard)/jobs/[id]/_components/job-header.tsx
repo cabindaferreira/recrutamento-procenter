@@ -39,8 +39,8 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
   draft: [
     {
       to: "published",
-      label: "Publish Job",
-      pendingLabel: "Publishing",
+      label: "Publicar Vaga",
+      pendingLabel: "A publicar",
       icon: RocketIcon,
       className: "bg-[var(--theme-color)] hover:bg-[var(--theme-color-hover)]",
     },
@@ -48,15 +48,15 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
   inactive: [
     {
       to: "published",
-      label: "Publish Job",
-      pendingLabel: "Publishing",
+      label: "Publicar Vaga",
+      pendingLabel: "A publicar",
       icon: RocketIcon,
       className: "bg-[var(--theme-color)] hover:bg-[var(--theme-color-hover)]",
     },
     {
       to: "closed",
-      label: "Close",
-      pendingLabel: "Closing",
+      label: "Fechar",
+      pendingLabel: "A fechar",
       icon: StopCircleIcon,
       className: "bg-red-600 hover:bg-red-700",
     },
@@ -64,15 +64,15 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
   published: [
     {
       to: "inactive",
-      label: "Deactivate",
-      pendingLabel: "Deactivating",
+      label: "Desativar",
+      pendingLabel: "A desativar",
       icon: PauseIcon,
       className: "bg-amber-600 hover:bg-amber-700",
     },
     {
       to: "closed",
-      label: "Close",
-      pendingLabel: "Closing",
+      label: "Fechar",
+      pendingLabel: "A fechar",
       icon: StopCircleIcon,
       className: "bg-red-600 hover:bg-red-700",
     },
@@ -80,15 +80,15 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
   closed: [
     {
       to: "published",
-      label: "Reopen",
-      pendingLabel: "Reopening",
+      label: "Reabrir",
+      pendingLabel: "A reabrir",
       icon: RefreshIcon,
       className: "bg-[var(--theme-color)] hover:bg-[var(--theme-color-hover)]",
     },
     {
       to: "archived",
-      label: "Archive",
-      pendingLabel: "Archiving",
+      label: "Arquivar",
+      pendingLabel: "A arquivar",
       icon: ArchiveIcon,
       className: "bg-slate-600 hover:bg-slate-700",
     },
@@ -96,8 +96,8 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
   archived: [
     {
       to: "draft",
-      label: "Restore to Draft",
-      pendingLabel: "Restoring",
+      label: "Restaurar para Rascunho",
+      pendingLabel: "A restaurar",
       icon: RefreshIcon,
       className: "bg-slate-600 hover:bg-slate-700",
     },
@@ -109,24 +109,24 @@ const STATUS_CONFIRM_COPY: Record<
   (title: string) => { heading: string; description: string }
 > = {
   published: (title) => ({
-    heading: "Publish this job?",
-    description: `This will make "${title}" visible on your public careers page and open it up for applications.`,
+    heading: "Publicar esta vaga?",
+    description: `Isto tornará "${title}" visível na sua página de carreiras pública e abri-la-á para candidaturas.`,
   }),
   inactive: (title) => ({
-    heading: "Deactivate this job?",
-    description: `This will hide "${title}" from your public careers page. You can publish it again anytime. Nothing is deleted.`,
+    heading: "Desativar esta vaga?",
+    description: `Isto ocultará "${title}" da sua página de carreiras pública. Pode publicá-la novamente a qualquer momento. Nada é eliminado.`,
   }),
   closed: (title) => ({
-    heading: "Close this job?",
-    description: `This will close "${title}" and remove it from your public careers page. You can reopen it later if needed.`,
+    heading: "Fechar esta vaga?",
+    description: `Isto fechará "${title}" e removê-la-á da sua página de carreiras pública. Pode reabri-la mais tarde, se necessário.`,
   }),
   archived: (title) => ({
-    heading: "Archive this job?",
-    description: `This will archive "${title}" and hide it from your active job lists. You can restore it later.`,
+    heading: "Arquivar esta vaga?",
+    description: `Isto arquivará "${title}" e ocultá-la-á das suas listas de vagas ativas. Pode restaurá-la mais tarde.`,
   }),
   draft: (title) => ({
-    heading: "Restore this job to draft?",
-    description: `This will move "${title}" back to draft. It won't be visible publicly until you publish it again.`,
+    heading: "Restaurar esta vaga para rascunho?",
+    description: `Isto moverá "${title}" de volta para rascunho. Não ficará visível publicamente até que a publique novamente.`,
   }),
 };
 
@@ -142,10 +142,10 @@ interface JobHeaderProps {
 }
 
 const EMPLOYMENT_LABELS: Record<string, string> = {
-  full_time: "Full Time",
-  part_time: "Part Time",
-  contract: "Contract",
-  internship: "Internship",
+  full_time: "Tempo Inteiro",
+  part_time: "Tempo Parcial",
+  contract: "Contrato",
+  internship: "Estágio",
   freelance: "Freelance",
 };
 
@@ -154,27 +154,27 @@ const STATUS_BADGE: Record<
   { label: string; bg: string; text: string }
 > = {
   draft: {
-    label: "Draft",
+    label: "Rascunho",
     bg: "bg-amber-50 dark:bg-amber-950/30",
     text: "text-amber-600 dark:text-amber-400",
   },
   inactive: {
-    label: "Inactive",
+    label: "Inativa",
     bg: "bg-slate-100 dark:bg-neutral-800",
     text: "text-slate-500 dark:text-neutral-400",
   },
   published: {
-    label: "Active Job",
+    label: "Vaga Ativa",
     bg: "bg-emerald-50 dark:bg-emerald-950/30",
     text: "text-emerald-600 dark:text-emerald-400",
   },
   closed: {
-    label: "Closed",
+    label: "Fechada",
     bg: "bg-red-50 dark:bg-red-950/30",
     text: "text-red-500 dark:text-red-400",
   },
   archived: {
-    label: "Archived",
+    label: "Arquivada",
     bg: "bg-slate-100 dark:bg-neutral-800",
     text: "text-slate-500 dark:text-neutral-400",
   },
@@ -207,18 +207,18 @@ export function JobHeader({
       { status: pendingStatus },
       {
         onSuccess: () => {
-          toast.success(`Job status updated to "${STATUS_BADGE[pendingStatus]?.label ?? pendingStatus}".`);
+          toast.success(`Estado da vaga atualizado para "${STATUS_BADGE[pendingStatus]?.label ?? pendingStatus}".`);
           setPendingStatus(null);
         },
         onError: () => {
-          toast.error("Failed to update the job status. Please try again.");
+          toast.error("Não foi possível atualizar o estado da vaga. Tente novamente.");
         },
       },
     );
   };
 
   const confirmCopy = pendingStatus
-    ? STATUS_CONFIRM_COPY[pendingStatus](job?.title ?? "this job")
+    ? STATUS_CONFIRM_COPY[pendingStatus](job?.title ?? "esta vaga")
     : null;
 
   return (
@@ -232,7 +232,7 @@ export function JobHeader({
                 <div className="min-w-0">
                   {/* Title + status badge */}
                   <h1 className="truncate text-2xl font-bold leading-tight text-slate-950 dark:text-neutral-50">
-                    {jobLoading ? "Loading…" : (job?.title ?? "Job Not Found")}
+                    {jobLoading ? "A carregar…" : (job?.title ?? "Vaga Não Encontrada")}
                   </h1>
 
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] font-medium text-slate-500 dark:text-neutral-400">
@@ -254,7 +254,7 @@ export function JobHeader({
 
                   {job?.skills && job.skills.length > 0 && (
                     <ul
-                      aria-label="Required skills"
+                      aria-label="Competências necessárias"
                       className="mt-3 flex flex-wrap gap-2"
                     >
                       {job.skills.map((skill) => (
@@ -277,7 +277,7 @@ export function JobHeader({
                     href={`/jobs/${jobId}/pipeline`}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md border border-theme/50 bg-theme/15 px-3 text-[13px] font-semibold text-theme transition-colors hover:bg-theme/25 dark:text-primary"
                   >
-                    Go to Hiring Pipeline
+                    Ir para o Pipeline de Contratação
                     <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" strokeWidth={2} />
                   </Link>
                 )}
@@ -298,8 +298,8 @@ export function JobHeader({
                   <span>
                     {jobCandidatesPending ? "…" : jobCandidateCount}{" "}
                     {jobCandidateCount === 1 && !jobCandidatesPending
-                      ? "Candidate"
-                      : "Candidates"}
+                      ? "Candidato"
+                      : "Candidatos"}
                   </span>
                 </div>
                 <Link
@@ -355,7 +355,7 @@ export function JobHeader({
               }`}
             >
               <HugeiconsIcon icon={Chatting01Icon} className="size-4" strokeWidth={1.75} />
-              Discussions
+              Discussões
             </Button>
 
             {isManager && (
@@ -365,12 +365,12 @@ export function JobHeader({
                 className="h-9 cursor-pointer gap-2 border-theme/30 bg-theme/10 px-3.5 text-sm font-semibold text-theme shadow-none hover:bg-theme/20 dark:text-primary"
               >
                 <HugeiconsIcon icon={Edit02Icon} className="size-4" strokeWidth={1.75} />
-                Edit
+                Editar
               </Button>
             )}
 
             <span aria-hidden className="mx-1 hidden h-6 w-px bg-slate-300 lg:block dark:bg-neutral-700" />
-            <Link href="/jobs" aria-label="Back to jobs" title="Back to jobs">
+            <Link href="/jobs" aria-label="Voltar às vagas" title="Voltar às vagas">
               <span className="flex size-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100">
                 <HugeiconsIcon icon={Cancel01Icon} className="size-5" />
               </span>
@@ -383,8 +383,8 @@ export function JobHeader({
         open={pendingStatus !== null}
         title={confirmCopy?.heading ?? ""}
         description={confirmCopy?.description ?? ""}
-        confirmLabel={pendingAction?.label ?? "Confirm"}
-        pendingLabel={pendingAction?.pendingLabel ?? "Saving"}
+        confirmLabel={pendingAction?.label ?? "Confirmar"}
+        pendingLabel={pendingAction?.pendingLabel ?? "A guardar"}
         confirmClassName={pendingAction?.className}
         isPending={updateJob.isPending}
         onClose={() => setPendingStatus(null)}

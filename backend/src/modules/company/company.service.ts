@@ -39,6 +39,17 @@ export const companyService = {
     return result[0] ?? null;
   },
 
+  async setApplicationFormStyle(style: string) {
+    const existing = await db.select().from(company).limit(1);
+    if (!existing[0]) return null;
+    const [updated] = await db
+      .update(company)
+      .set({ applicationFormStyle: style, updatedAt: new Date() })
+      .where(eq(company.id, existing[0].id))
+      .returning();
+    return updated ?? null;
+  },
+
   async upsert(input: UpdateCompanyInput) {
     const existing = await db.select().from(company).limit(1);
     if (existing.length === 0) {

@@ -23,18 +23,18 @@ export default async function SettingsIntegrationsPage() {
         <div className="space-y-6">
           <header>
             <h1 className="text-2xl font-medium leading-none text-slate-900 dark:text-neutral-100">
-              Integrations
+              Integrações
             </h1>
             <p className="mt-2 text-sm text-slate-500 dark:text-neutral-400">
-              Connect your own accounts so your interviews go in your calendar, with a meeting link.
+              Ligue as suas próprias contas para que as suas entrevistas apareçam no seu calendário, com uma ligação de reunião.
             </p>
           </header>
 
           <p className="rounded-lg border border-slate-300 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-            These connections are personal. Everyone who runs interviews connects their own account.
-            When an interview gets its time, it is added to the calendar of the interviewer chosen
-            for it, and the candidate is invited. An interviewer who has not connected an account
-            gets no calendar entry. The candidate is still emailed the details.
+            Estas ligações são pessoais. Cada pessoa que realiza entrevistas liga a sua própria conta.
+            Quando uma entrevista fica com hora marcada, é adicionada ao calendário do entrevistador escolhido
+            para ela, e o candidato é convidado. Um entrevistador que não tenha ligado uma conta
+            não recebe nenhuma entrada no calendário. O candidato continua a receber os detalhes por email.
           </p>
 
           <IntegrationsList initialStatus={initialStatus} />
